@@ -89,20 +89,20 @@ for (let t = 0; t < 10; t++) {
 assert.equal(gYotei.altitude, 2050, `Yotei must cap cleanly at 2050m, got ${gYotei.altitude}`);
 console.log('PASS: Altitude caps verified (Maruyama 330m, Yotei 2050m)!');
 
-// 8. Verify unified v1.4.2 / 1.4.2 version strings across package.json, index.html, main.js, saveManager.js & README.md
+// 8. Verify unified v1.5 / 1.5.0 version strings across package.json, index.html, main.js, saveManager.js & README.md
 const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const saveMgr = fs.readFileSync(new URL('../src/engine/saveManager.js', import.meta.url), 'utf8');
 const readme = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8');
-assert.equal(pkg.version, '1.4.2', 'package.json version must be 1.4.2');
-assert.ok(html.includes('v1.4.2'), 'index.html must show v1.4.2');
-assert.ok(mainSrc.includes('『とりクエスト』v1.4.2'), 'title message in main.js must show v1.4.2');
-assert.ok(mainSrc.includes('冒険の書（v1.4.2）'), 'save message in main.js must show v1.4.2');
-assert.ok(saveMgr.includes("version: '1.4.2'"), 'saveManager.js payload version must be 1.4.2');
-assert.ok(readme.includes('v1.4.2'), 'README.md must show v1.4.2');
+assert.equal(pkg.version, '1.5.0', 'package.json version must be 1.5.0');
+assert.ok(html.includes('v1.5'), 'index.html must show v1.5');
+assert.ok(mainSrc.includes('『とりクエスト』v1.5'), 'title message in main.js must show v1.5');
+assert.ok(mainSrc.includes('冒険の書（v1.5）'), 'save message in main.js must show v1.5');
+assert.ok(saveMgr.includes("version: '1.5.0'"), 'saveManager.js payload version must be 1.5.0');
+assert.ok(readme.includes('v1.5'), 'README.md must show v1.5');
 assert.ok(!html.includes('v0.9'), 'index.html must have no stale v0.9');
 assert.ok(!mainSrc.includes('v0.9'), 'src/main.js must have no stale v0.9');
-console.log('PASS: Unified v1.4.2 / 1.4.2 release version strings verified across all files!');
+console.log('PASS: Unified v1.5 / 1.5.0 release version strings verified across all files!');
 
 // 9. Verify all 10 Hokkaido mountains have unique glide themes, non-Yotei vista text & unique discoveryId
 const hokkaidoIds = ['maruyama', 'yoteizan', 'daisetsuzan', 'rishirizan', 'akandake', 'sharidake', 'tokachidake', 'tomuraushi', 'poroshiri', 'rausudake'];

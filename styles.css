@@ -34,12 +34,18 @@ canvas { width: 100%; height: auto; image-rendering: pixelated; display: block; 
 .pc-hint { display: block; font-size: 12px; color: #cbd5e1; line-height: 1.6; }
 
 @media (max-width: 860px) {
-  body[data-layout="auto"] .game-shell { max-width: 520px; gap: 6px; }
+  body[data-layout="auto"] { padding: env(safe-area-inset-top, 4px) 6px env(safe-area-inset-bottom, 8px); }
+  body[data-layout="auto"] .game-shell { max-width: 520px; gap: 5px; }
+  body[data-layout="auto"] .top-bar { padding: 5px 8px; }
   body[data-layout="auto"] .main-grid { grid-template-columns: 1fr; gap: 6px; }
-  body[data-layout="auto"] .env-hud { font-size: 11px; gap: 4px 8px; }
-  body[data-layout="auto"] .message-box { min-height: 70px; font-size: 13px; padding: 8px 10px; }
-  body[data-layout="auto"] .dq-btn { min-height: 44px; font-size: 13px; }
-  body[data-layout="auto"] .mobile-pad { display: flex; }
+  body[data-layout="auto"] .stage-col { gap: 5px; }
+  body[data-layout="auto"] .env-hud { font-size: 11px; gap: 3px 7px; }
+  body[data-layout="auto"] .message-box { min-height: 54px; max-height: 92px; overflow-y: auto; font-size: 12.5px; line-height: 1.45; padding: 6px 9px; }
+  body[data-layout="auto"] .dq-btn { min-height: 42px; font-size: 12.5px; padding: 8px 6px; }
+  body[data-layout="auto"] .mobile-pad { display: flex; padding: 7px 10px; }
+  body[data-layout="auto"] .pad-btn { width: 44px; height: 42px; font-size: 16px; }
+  body[data-layout="auto"] .pad-center { width: 38px; height: 38px; }
+  body[data-layout="auto"] .ab-btn { width: 50px; height: 50px; font-size: 11px; }
   body[data-layout="auto"] .pc-hint { display: none; }
 }
 body[data-layout="mobile"] .game-shell { max-width: 440px; gap: 6px; }
@@ -61,3 +67,8 @@ body[data-layout="desktop"] .pc-hint { display: block; }
 .quick-btns { display: flex; gap: 10px; }
 .ab-btn { width: 58px; height: 58px; border-radius: 50%; border: 3px solid #e2e8f0; background: #334155; color: #fff; font-size: 12px; font-weight: bold; cursor: pointer; }
 .ab-primary { background: #1d4ed8; }
+.ab-hint { background: #b45309; border-color: #fde68a; }
+body[data-layout="mobile"] .message-box { min-height: 54px; max-height: 92px; overflow-y: auto; font-size: 12.5px; padding: 6px 9px; }
+body[data-layout="mobile"] .mobile-pad { padding: 7px 10px; }
+body[data-layout="mobile"] .pad-btn { width: 44px; height: 42px; font-size: 16px; }
+body[data-layout="mobile"] .ab-btn { width: 50px; height: 50px; font-size: 11px; }

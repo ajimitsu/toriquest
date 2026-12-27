@@ -1,4 +1,9 @@
-import { AudioSynth } from './engine/audioSynth.js';
+if (!this.state.flags.tut_yotei_seen) {
+      this.state.flags.tut_yotei_seen = true;
+      this.showYoteiTutorial(course.name);
+    } else {
+      
+    }import { AudioSynth } from './engine/audioSynth.js';
 import { SaveManager, DEFAULT_WORLD_NODES } from './engine/saveManager.js';
 import { MapRenderer } from './engine/mapRenderer.js';
 import {
@@ -82,10 +87,10 @@ class ToriQuestGame {
 
   showTitleScreen() {
     this.state = null;
-    this.ui.setMessage('『とりクエスト』v1.4.2（第1章・北海道9座完結版）へようこそ！\n円山から利尻山まで、日本列島ワールドマップと北海道百名山全9座の大冒険へ！');
+    this.ui.setMessage('『とりクエスト』v1.5（第1章・北海道9座完結版）へようこそ！\n円山から利尻山まで、日本列島ワールドマップと北海道百名山全9座の大冒険へ！');
     const btns = [{ label: '🐣 はじめから（ガラ類ガチャ）', onClick: () => this.runGacha() }];
     if (SaveManager.hasSave()) btns.push({ label: '💾 つづきから', onClick: () => this.loadSavedGame() });
-    btns.push({ label: '🏷 バージョン情報 (v1.4.2)', onClick: () => this.openVersionInfo(true) });
+    btns.push({ label: '🏷 バージョン情報 (v1.5)', onClick: () => this.openVersionInfo(true) });
     btns.push({ label: '🔊 音ON/OFF', onClick: () => this.toggleAudio() });
     this.ui.setCommands(btns);
   }
@@ -127,7 +132,7 @@ class ToriQuestGame {
       glideLootCount: {}
     };
     this.audio.playBgm('mountain');
-    this.enterExploreUi('序章・第1章『札幌・円山』！母鳥の巣穴や八十八ヶ所コース、隠し通路を探検しよう。夜はエゾフクロウに出会えるかも！');
+    this.showOpeningTutorial(1);
   }
 
   loadSavedGame() {
@@ -214,12 +219,67 @@ class ToriQuestGame {
     }
   }
 
+  showOpeningTutorial(step = 1) {
+    this.ui.renderHud(this.state);
+    const hero = this.state.party[0];
+    if (step === 1) {
+      this.ui.setMessage(
+        `【🐣 はじめての登山ガイド ①/2】\n` +
+        `${hero.name}の冒険スタート！このゲームの目標は、各山の頂上にいる赤く光る「BOSS!（山のヌシ）」を倒して日本百名山を制覇することだよ！\n` +
+        `・移動：スマホはマップすぐ下の十字キー（またはスワイプ）、PCは矢印キー／WASD\n` +
+        `・黄色「次▲」＝上の階層へ / 赤い「BOSS!」＝頂上のボス / 「巣・小屋」＝全回復`
+      );
+      this.ui.setCommands([
+        { label: '▶ わかった！次へ（②/2）', onClick: () => this.showOpeningTutorial(2) }
+      ]);
+    } else {
+      this.ui.setMessage(
+        `【🐣 はじめての登山ガイド ②/2】\n` +
+        `迷ったときや困ったときは、いつでも下のボタンを使おう！\n` +
+        `・💡 冒険のヒント：今どこへ行けばいいか方角つきで案内！\n` +
+        `・🌳 止まり木で休む：夜に眠くなったり体力が減ったら全回復＆朝にできる！\n` +
+        `・🌬 水色の気流マス：大空滑空で「空の発見」やどんぐり・羽を集められるよ！`
+      );
+      this.ui.setCommands([
+        { label: '🪽 さあ、円山の冒険へ出発！', onClick: () => this.enterExploreUi('まずは円山の森を探索して、北の山頂「BOSS!」を目指そう！（困ったら「💡 冒険のヒント」を押してね）') }
+      ]);
+    }
+  }
+
+  showWorldMapTutorial() {
+    this.ui.renderHud(this.state);
+    this.ui.setMessage(
+      `【🗺 日本列島マップの見方（初回ガイド）】\n` +
+      `・金色の三角＋★ ＝ クリア済みの山（頂上ボス撃破済み）\n` +
+      `・白色の三角 ＝ 今から登れる解放済みの山\n` +
+      `・灰色の三角＋🔒 ＝ 未解放の山（白い山をクリアすると順に解放！）\n` +
+      `「◀ 前の山 / ▶ 次の山」で白い山を選び、「⛰ この山に入る」で出発しよう！`
+    );
+    this.ui.setCommands([
+      { label: '▶ わかった！山を選ぶ', onClick: () => this.enterExploreUi('日本列島マップ！白い三角の山を選んで百名山へ挑もう！') }
+    ]);
+  }
+
+  showYoteiTutorial(courseName) {
+    this.ui.renderHud(this.state);
+    this.ui.setMessage(
+      `【🗻 羊蹄山（百名山）のクリア手順ガイド】\n` +
+      `${courseName}から出発！羊蹄山は3階層になっているよ。\n` +
+      `① 第1層（樹林帯）→ 一番上の黄色い「次▲」から第2層へ！\n` +
+      `② 第2層（森林限界）→ 左の「小屋」で回復・装備を整え、一番上の「次▲」から第3層へ！\n` +
+      `③ 第3層（山頂）→ 最北端の赤い「BOSS!（オジロワシ）」を倒せばクリアだよ！`
+    );
+    this.ui.setCommands([
+      { label: '▶ わかった！羊蹄山を登る', onClick: () => this.enterExploreUi(`【${courseName}】で羊蹄山（第1層）スタート！まずは北の黄色い「次▲」を目指そう！`) }
+    ]);
+  }
+
   openVersionInfo(fromTitle = false) {
     this.ui.setMessage(
       '【🏷 バージョン情報】\n' +
-      '・現在のバージョン：とりクエスト v1.4.2 (Build 1.4.2)\n' +
-      '・セーブデータ形式：v1.4.2（v0.1〜v1.4.1からの自動引き継ぎ対応）\n' +
-      '・最近の更新：v1.4.2 バージョン表示 / v1.4.1 止まり木休憩＆冒険のヒント / v1.4 どんぐり通貨・戦闘の間合い＆効果音・滑空＆ご来光ガイド / v1.3 敵バランス・勝利画面・ボス可視化\n' +
+      '・現在のバージョン：とりクエスト v1.5 (Build 1.5.0)\n' +
+      '・セーブデータ形式：v1.5（v0.1〜v1.4.2からの自動引き継ぎ対応）\n' +
+      '・最近の更新：v1.5 スマホ十字キーをマップ直下へ移動＆序盤チュートリアル追加 / v1.4.2 バージョン表示 / v1.4.1 止まり木休憩＆冒険のヒント / v1.4 どんぐり通貨・戦闘の間合い＆効果音・滑空＆ご来光ガイド / v1.3 敵バランス・勝利画面・ボス可視化\n' +
       '※更新後に古い番号が出る場合は、ブラウザを再読み込みしてください。'
     );
     this.ui.setCommands([
@@ -723,7 +783,12 @@ class ToriQuestGame {
       this.enterExploreUi(ev.text);
     } else if (ev.type === 'exit_world') {
       this.state.mode = 'world'; this.audio.playBgm('field');
-      this.enterExploreUi(ev.text);
+      if (!this.state.flags.tut_world_seen) {
+        this.state.flags.tut_world_seen = true;
+        this.showWorldMapTutorial();
+      } else {
+        this.enterExploreUi(ev.text);
+      }
     } else if (ev.type === 'boss') {
       if (this.state.currentMountainId === 'maruyama') this.recordDiscovery('maru_summit');
       if (this.state.currentMountainId === 'yoteizan') this.recordDiscovery('yotei_crater');
@@ -1205,7 +1270,7 @@ class ToriQuestGame {
     if (this.glide) return;
     SaveManager.save(this.state);
     this.audio.playSfx('heal');
-    this.ui.setMessage('冒険の書（v1.4.2）に記録しました！');
+    this.ui.setMessage('冒険の書（v1.5）に記録しました！');
     this.ui.setCommands([
       { label: '⬇ JSONセーブ書き出し', onClick: () => SaveManager.exportJson(this.state) },
       { label: '↩ もどる', onClick: () => this.enterExploreUi('冒険を再開します。') }
@@ -1242,6 +1307,7 @@ class ToriQuestGame {
     bindHold('btnLeft', -1, 0); bindHold('btnRight', 1, 0);
 
     const quickMenu = document.getElementById('btnQuickMenu');
+    document.getElementById('btnQuickHint')?.addEventListener('click', () => this.state && !this.battle && !this.glide && this.openAdventureHint());
     const quickSave = document.getElementById('btnQuickSave');
     if (quickMenu) quickMenu.onclick = () => { if (this.state && !this.battle && !this.glide) this.openBanter(); };
     if (quickSave) quickSave.onclick = () => { if (this.state && !this.battle && !this.glide) this.quickSave(); };

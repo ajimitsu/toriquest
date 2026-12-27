@@ -6,13 +6,13 @@
   <meta name="theme-color" content="#0d1117" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <title>とりクエスト 〜渡り鳥と日本百名山の大冒険〜 v1.4.2</title>
+  <title>とりクエスト 〜渡り鳥と日本百名山の大冒険〜 v1.5</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body data-layout="auto">
   <div class="game-shell">
     <header class="dq-box top-bar">
-      <div class="env-hud" id="envHud"><span>とりクエスト v1.4.2</span></div>
+      <div class="env-hud" id="envHud"><span>とりクエスト v1.5</span></div>
       <button id="layoutToggleBtn" class="mode-btn">表示: 自動</button>
     </header>
 
@@ -20,11 +20,6 @@
       <section class="stage-col">
         <div class="canvas-wrap"><canvas id="gameCanvas" width="640" height="440"></canvas></div>
         <div class="dq-box message-box" id="dqMessage">読み込み中...</div>
-      </section>
-
-      <aside class="side-col">
-        <div class="party-hud" id="partyHud"></div>
-        <div class="dq-box commands-box" id="dqCommands"></div>
 
         <div class="mobile-pad">
           <div class="dpad">
@@ -37,13 +32,19 @@
             <button id="btnDown" class="pad-btn">▼</button>
           </div>
           <div class="action-hint">
-            <div class="swipe-tip">スワイプ・長押しで移動OK</div>
+            <div class="swipe-tip">マップ直下でラクラク操作（スワイプOK）</div>
             <div class="quick-btns">
+              <button id="btnQuickHint" class="ab-btn ab-hint">ヒント</button>
               <button id="btnQuickMenu" class="ab-btn">トーク</button>
               <button id="btnQuickSave" class="ab-btn ab-primary">セーブ</button>
             </div>
           </div>
         </div>
+      </section>
+
+      <aside class="side-col">
+        <div class="dq-box commands-box" id="dqCommands"></div>
+        <div class="party-hud" id="partyHud"></div>
 
         <div class="dq-box pc-hint">
           <div><strong>PC操作:</strong> 矢印キー / WASD で移動・探索</div>
