@@ -39,9 +39,9 @@ for (const tc of legacyCases) {
     assert.deepEqual(loaded.glideLootCount, tc.state.glideLootCount, 'v0.9 glideLootCount must be preserved');
   }
   const savedV10 = JSON.parse(localStorage.getItem(SAVE_KEY));
-  assert.equal(savedV10.version, '1.2.1', 'migrated save must be written as version 1.1.0');
+  assert.equal(savedV10.version, '1.4.1', 'migrated save must be written as version 1.1.0');
   assert.equal(loaded.worldNodes.length, 10, 'migrated save must upgrade to 10 Hokkaido playable worldNodes');
   console.log(`PASS: ${tc.key} -> ${SAVE_KEY} migration verified!`);
 }
 
-console.log('ALL 12 LEGACY SAVE MIGRATION TESTS (v0.1..v1.2 -> v1.2.1) PASSED!');
+console.log('ALL 15 LEGACY SAVE MIGRATION TESTS (v0.1..v1.4 -> v1.4.1) PASSED!');

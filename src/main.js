@@ -82,7 +82,7 @@ class ToriQuestGame {
 
   showTitleScreen() {
     this.state = null;
-    this.ui.setMessage('『とりクエスト』v1.2.1（第1章・北海道9座完結版）へようこそ！\n円山から利尻山まで、日本列島ワールドマップと北海道百名山全9座の大冒険へ！');
+    this.ui.setMessage('『とりクエスト』v1.4.1（第1章・北海道9座完結版）へようこそ！\n円山から利尻山まで、日本列島ワールドマップと北海道百名山全9座の大冒険へ！');
     const btns = [{ label: '🐣 はじめから（ガラ類ガチャ）', onClick: () => this.runGacha() }];
     if (SaveManager.hasSave()) btns.push({ label: '💾 つづきから', onClick: () => this.loadSavedGame() });
     btns.push({ label: '🔊 音ON/OFF', onClick: () => this.toggleAudio() });
@@ -152,6 +152,7 @@ class ToriQuestGame {
         { label: '▶ 次の山', onClick: () => this.moveWorldCursor(1) },
         { label: '⛰ この山に入る', onClick: () => this.enterSelectedMountain() },
         { label: '🐦 鳥かご・装備', onClick: () => this.openPartyMenu() },
+        { label: '💡 冒険のヒント', onClick: () => this.openAdventureHint() },
         { label: '📖 野鳥図鑑', onClick: () => this.openDex() },
         { label: '💾 セーブ', onClick: () => this.quickSave() }
       ]);
@@ -159,6 +160,8 @@ class ToriQuestGame {
       const btns = [
         { label: '💬 なかまトーク', onClick: () => this.openBanter() },
         { label: this.state.moveMode === 'fly' ? '🐾 歩くに切替' : '🪽 飛ぶに切替', onClick: () => this.toggleMoveMode() },
+        { label: '🌳 止まり木で休む', onClick: () => this.openPerchRest() },
+        { label: '💡 冒険のヒント', onClick: () => this.openAdventureHint() },
         { label: '👂 鳴き声観察', onClick: () => this.startBirdwatching() },
         { label: '📒 発見手帳', onClick: () => this.openDiscoveries() },
         { label: '🐦 鳥かご・装備', onClick: () => this.openPartyMenu() },
@@ -167,11 +170,14 @@ class ToriQuestGame {
         { label: '💾 セーブ', onClick: () => this.quickSave() },
         { label: '🔊 音ON/OFF', onClick: () => this.toggleAudio() }
       ];
+      if (this.state.timeOfDay === 'night') {
+        btns.unshift({ label: '🌙 止まり木で休む（眠い！朝まで回復）', onClick: () => this.openPerchRest() });
+      }
       // If standing on cleared summit, allow Sunrise Event!
       const key = `${this.state.player.x},${this.state.player.y}`;
       const ev = this.state.currentMap.events?.[key];
       if (ev?.hasSunrise && this.state.flags[`${this.state.currentMountainId}_${this.state.currentTier}_${key}`]) {
-        btns.unshift({ label: '🌅 仲間とご来光を見る', onClick: () => this.triggerSunriseEvent() });
+        btns.unshift({ label: '🌅 ご来光を待つ（効果・全回復＆全能力+15%）', onClick: () => this.openSunriseGuide() });
       }
       if (this.hasPendingBondEvent()) {
         btns.unshift({ label: '💖 絆イベント発生！', onClick: () => this.playBondEvent() });
@@ -205,6 +211,114 @@ class ToriQuestGame {
     }
   }
 
+  openPerchRest() {
+    const isNight = this.state.timeOfDay === 'night';
+    const mood = isNight
+      ? '🌙 夜になって鳥たちが眠そうにしています（zZ）。'
+      : '🌳 いつでも木の枝（止まり木）にとまって羽を休められます。';
+    this.ui.setMessage(
+      `【🌳 止まり木で休む（眠気回復＆休憩）】\n${mood}\n` +
+      `・パーティ全員のHP・MP・状態異常・はねスタミナが全回復！\n` +
+      `・夜の場合はさわやかな「朝」になり、眠気もスッキリします。（マップの「巣」「小屋」マスでも同じように休めます）`
+    );
+    this.ui.setCommands([
+      { label: isNight ? '🌳 朝までぐっすり休む（全回復）' : '🌳 止まり木でひと休みする（全回復）', onClick: () => this.restOnPerch() },
+      { label: '↩ 探索に戻る', onClick: () => this.enterExploreUi('まだ元気いっぱい！先に進もう。') }
+    ]);
+  }
+
+  restOnPerch() {
+    const wasNight = this.state.timeOfDay === 'night';
+    this.state.party.forEach((b) => { b.hp = b.maxHp; b.mp = b.maxMp; b.status = null; });
+    this.state.wingStamina = 10;
+    if (wasNight) this.state.timeOfDay = 'morning';
+    this.audio.playSfx('heal');
+    this.showBubble(wasNight ? '☀ おはよう！元気満タン！' : '🌳 羽を休めてスッキリ！');
+    this.enterExploreUi(
+      wasNight
+        ? '🌳 止まり木で肩を寄せ合ってぐっすり眠った！さわやかな朝になり、HP・MP・はねスタミナが全回復した！'
+        : '🌳 止まり木でひと休みして羽づくろいした！HP・MP・はねスタミナが全回復した！'
+    );
+  }
+
+  openAdventureHint() {
+    const lines = [];
+    if (this.state.mode === 'world') {
+      const nextTargets = this.state.worldNodes.filter((n) => !n.locked && !n.cleared);
+      if (nextTargets.length > 0) {
+        lines.push(`🎯【次のおすすめの山】まだ制覇していない『${nextTargets.map((n) => n.name).join('・')}』に挑もう！`);
+        lines.push('👉「◀ 前の山 / ▶ 次の山」で選んで「⛰ この山に入る」を押すと登山スタート！');
+      } else {
+        lines.push('👑 解放済みの山はすべて制覇済み！各山の「📒 発見手帳（地上＆空）」コンプリートや「📖 野鳥図鑑」集めも楽しめます！');
+      }
+    } else {
+      const map = this.state.currentMap;
+      const mId = this.state.currentMountainId;
+      const tier = this.state.currentTier || map.tier || 1;
+      const findTile = (ch) => {
+        for (let y = 0; y < map.height; y++) {
+          const x = map.grid[y].indexOf(ch);
+          if (x !== -1) return { x, y };
+        }
+        return null;
+      };
+      const dirTo = (pos) => {
+        const dx = pos.x - this.state.player.x;
+        const dy = pos.y - this.state.player.y;
+        return Math.abs(dy) >= Math.abs(dx) ? (dy < 0 ? '北（上↑）' : '南（下↓）') : (dx < 0 ? '西（左←）' : '東（右→）');
+      };
+
+      const bossPos = findTile('B');
+      const nextPos = findTile('S');
+      const updraftPos = findTile('U');
+      const exitPos = findTile('E');
+      const bossKey = bossPos ? `${mId}_${tier}_${bossPos.x},${bossPos.y}` : null;
+
+      if (bossPos && !this.state.flags[bossKey]) {
+        const ev = map.events?.[`${bossPos.x},${bossPos.y}`];
+        const bMon = ev ? this.db.monsters[ev.bossId] : null;
+        const weakMap = { water: '水', wind: '風', sound: '音', physical: '物理' };
+        const weakStr = (bMon?.weak || []).map((w) => weakMap[w] || w).join('・') || '特技';
+        lines.push(`👑【今の目標】${dirTo(bossPos)}にある赤く光る「BOSS!」マスへ進もう！（${bMon?.name || '山のヌシ'}）`);
+        lines.push(`⚔【攻略のコツ】弱点は「${weakStr}」！ボスが『行動予告』を出したら「🛡 ぼうぎょ」で耐えるのが安全だよ！`);
+      } else if (nextPos) {
+        lines.push(`⛰【今の目標】${dirTo(nextPos)}の黄色い「次▲」マスへ進むと、さらに上の階層へ登れます！`);
+      } else if (bossPos && this.state.flags[bossKey]) {
+        lines.push('🏆【山頂クリア済み】金色の「山頂」マスに立って「🌅 ご来光を待つ」を選ぶと、全回復＆初回『ご来光の祝福（全能力+15%）』がもらえます！');
+        if (exitPos) lines.push(`🗺 別の山へ行くには${dirTo(exitPos)}の「下山」マス（または下の階層経由）から日本列島マップへ戻ろう！`);
+      }
+
+      if (updraftPos) {
+        lines.push(`🌬【大空滑空ヒント】${dirTo(updraftPos)}の水色マスに乗ると大空滑空に挑戦でき、空の発見手帳やどんぐり・羽が手に入るよ！`);
+      }
+      if (this.state.timeOfDay === 'night') {
+        lines.push('🌙【眠気対策】夜で鳥たちが眠そう！「🌙 止まり木で休む」を押せば朝までぐっすり休んで全回復できます！');
+      } else if (this.state.party.some((p) => p.hp < p.maxHp * 0.5) || (this.state.wingStamina ?? 10) <= 2) {
+        lines.push('💚【回復のコツ】体力が減ったり羽が疲れたら「🌳 止まり木で休む」か「巣・小屋」マスで全回復しよう！');
+      }
+    }
+
+    this.ui.setMessage(`【💡 冒険のヒント】\n${lines.join('\n')}`);
+    this.ui.setCommands([
+      { label: '📖 あそび方まとめ（止まり木・滑空・ご来光）', onClick: () => this.openHowToPlayGuide() },
+      { label: '↩ 探索に戻る', onClick: () => this.enterExploreUi('ヒントを胸に冒険を続けよう！') }
+    ]);
+  }
+
+  openHowToPlayGuide() {
+    this.ui.setMessage(
+      '【📖 とりクエスト あそび方まとめ】\n' +
+      '・🌳 止まり木で休む：夜に眠くなったり体力が減ったらメニューからいつでも全回復＆朝にできる！\n' +
+      '・🌬 大空滑空：水色の気流マスから空へ！白い気流で高度を上げると『空の発見』登録＆羽(素材)・木の実(どんぐり)集めができる！\n' +
+      '・🌅 ご来光：ボス撃破後の山頂で朝日を待つと全員全回復＆初回『全能力+15%』の祝福＋ノゴマ図鑑登録！\n' +
+      '・🐾 歩く／🪽 飛ぶ：飛ぶと沢や岩場を越えられる（スタミナ消費）。歩くとスタミナ回復＆足元の発見がしやすい！'
+    );
+    this.ui.setCommands([
+      { label: '💡 今のヒントに戻る', onClick: () => this.openAdventureHint() },
+      { label: '↩ 探索に戻る', onClick: () => this.enterExploreUi('準備OK！冒険を続けよう！') }
+    ]);
+  }
+
   openDiscoveries() {
     const found = this.state.discoveries || [];
     const list = this.db.discoveries.entries.map((e) => {
@@ -217,6 +331,20 @@ class ToriQuestGame {
   }
 
   startSkyGlide(landingTarget, introText) {
+    this.glideLanding = landingTarget;
+    this.ui.setMessage(
+      `【🌬 大空滑空のあそび方＆目的】\n${introText}\n` +
+      `① 📖 空の発見あつめ：白い上昇気流（▲）に乗って目標高度に届くと『空の発見手帳』に登録！\n` +
+      `② 🌰 どんぐり＆素材あつめ：空中の「🪶羽(クラフト素材)」「🌰木の実(やくそう＋15どんぐり)」を拾える！\n` +
+      `③ 🏔 ショートカット：敵は出ないので安全に山頂付近へひとっ飛び！（左右で操作・いつでも着地OK）`
+    );
+    this.ui.setCommands([
+      { label: '🪽 わかった！大空へ飛び立つ', onClick: () => this.launchSkyGlide(landingTarget, introText) },
+      { label: '↩ 歩いて登る（やめる）', onClick: () => this.enterExploreUi('歩いて景色を楽しみながら登ろう！') }
+    ]);
+  }
+
+  launchSkyGlide(landingTarget, introText) {
     this.audio.playSfx('sunrise');
     this.glideLanding = landingTarget;
     this.state.glideLootCount = this.state.glideLootCount || {};
@@ -230,17 +358,21 @@ class ToriQuestGame {
       (kind) => {
         this.audio.playSfx('chirp');
         this.state.glideLootCount[mId] = (this.state.glideLootCount[mId] || 0) + 1;
-        if (kind === 'feather') this.state.materials.mat_feather = (this.state.materials.mat_feather || 0) + 1;
-        else this.state.inventory.yakuso = (this.state.inventory.yakuso || 0) + 1;
+        if (kind === 'feather') {
+          this.state.materials.mat_feather = (this.state.materials.mat_feather || 0) + 1;
+        } else {
+          this.state.inventory.yakuso = (this.state.inventory.yakuso || 0) + 1;
+          this.state.gold += 15;
+        }
       },
       (alt, discId) => {
         this.audio.playSfx('levelup');
         if (discId) this.recordDiscovery(discId);
-        this.ui.setMessage(`✨ 高度${alt}mに到達！遠くに雄大なパノラマが開けた！（発見手帳に登録されました）`);
+        this.ui.setMessage(`✨ 高度${alt}mに到達！この山ならではの絶景が開けた！（空の発見手帳に登録！）`);
       },
       remaining
     );
-    this.ui.setMessage(`🌬【上昇気流・大空滑空】${introText}\n左右キー／十字キーで風をつかんで高く舞い上がろう！（敵なし・時間制限なし）`);
+    this.ui.setMessage(`🌬【大空滑空中】白い気流に乗って目標高度をめざそう！（🪶羽＝素材 / 🌰木の実＝やくそう＋15どんぐり）`);
     this.ui.setCommands([
       { label: '◀ 左へ旋回', onClick: () => this.glide && this.glide.steer(-1.8) },
       { label: '▶ 右へ旋回', onClick: () => this.glide && this.glide.steer(1.8) },
@@ -250,7 +382,8 @@ class ToriQuestGame {
 
   endSkyGlide() {
     if (!this.glide) return;
-    const summary = `最高高度${Math.round(this.glide.maxAltitude)}mまで滑空！羽x${this.glide.collected.feathers}、木の実x${this.glide.collected.nuts}を拾って着地した！`;
+    const acornGain = this.glide.collected.nuts * 15;
+    const summary = `最高高度${Math.round(this.glide.maxAltitude)}mまで滑空！羽x${this.glide.collected.feathers}、木の実x${this.glide.collected.nuts}（＋${acornGain}どんぐり）を拾って着地した！`;
     this.glide = null;
     this.lastFrameTs = null;
     this.state.player = { ...this.glideLanding, facing: 1 };
@@ -338,6 +471,21 @@ class ToriQuestGame {
     btns.push({ label: '🔊 もういちど聞く', onClick: () => this.audio.playBirdCall(target.audioProfile, target.id) });
     btns.push({ label: '↩ やめる', onClick: () => this.enterExploreUi('探索に戻ります。') });
     this.ui.setCommands(btns);
+  }
+
+  openSunriseGuide() {
+    const mId = this.state.currentMountainId;
+    const firstTime = !this.state.sunriseAchieved.includes(mId);
+    const firstNote = firstTime
+      ? '✨【初回限定ご利益】パーティ全員の全ステータス（攻撃・防御・素早さ・魔力）が＋15％アップする『ご来光の祝福』を獲得＆絆大幅UP＆野鳥図鑑に『ノゴマ』登録！'
+      : '✨【何度でもOK】パーティ全員のHP・MP・状態異常を全回復し、仲間と朝日を眺める特別演出を見られます！';
+    this.ui.setMessage(
+      `【🌅 山頂のご来光とは？】\nボス撃破後の山頂で朝日を待つ特別な休憩＆パワーアップイベントです。\n${firstNote}`
+    );
+    this.ui.setCommands([
+      { label: '🌅 みんなで朝日を待つ！', onClick: () => this.triggerSunriseEvent() },
+      { label: '↩ 探索に戻る', onClick: () => this.enterExploreUi('またいつでも山頂で朝日を見よう！') }
+    ]);
   }
 
   triggerSunriseEvent() {
@@ -458,6 +606,9 @@ class ToriQuestGame {
     if (this.state.steps % 9 === 0 && this.state.party.length > 1) {
       const mate = this.state.party[1 + Math.floor(Math.random() * (this.state.party.length - 1))];
       this.showBubble(this.state.weather === 'storm' ? `${mate.name}: 羽ふっくら💧` : this.state.timeOfDay === 'night' ? `${mate.name}: ねむい…zZ` : `${mate.name}: ぴぴっ♪`);
+      if (this.state.timeOfDay === 'night') {
+        this.ui.setMessage('🌙 夜になって鳥たちが眠たそうだ…「🌙 止まり木で休む」を押すか、巣・小屋（🏠）に入ると朝までぐっすり休んで全回復できるよ！');
+      }
     }
     this.audio.playSfx('step');
 
@@ -561,7 +712,7 @@ class ToriQuestGame {
       if (this.state.currentMountainId === 'maruyama') this.recordDiscovery('maru_summit');
       if (this.state.currentMountainId === 'yoteizan') this.recordDiscovery('yotei_crater');
       if (this.state.flags[flagKey]) {
-        this.enterExploreUi(`${ev.title} の頂上だ！「🌅 ご来光を待つ」で朝日イベントを見られるよ！`);
+        this.enterExploreUi(`${ev.title} の頂上だ！「🌅 ご来光を待つ」で全回復＆初回『ご来光の祝福（全能力+15%）』がもらえるよ！`);
         return;
       }
       this.ui.setMessage(ev.preText);
@@ -621,10 +772,10 @@ class ToriQuestGame {
   }
 
   openHutShop(introText) {
-    this.ui.setMessage(`${introText}\n所持金: ${this.state.gold}G`);
+    this.ui.setMessage(`${introText}\n所持どんぐり: ${this.state.gold}どんぐり`);
     const shopItems = [...this.db.items.consumables, this.db.items.weapons[1], this.db.items.armors[1], this.db.items.armors[2]];
     const btns = shopItems.map((it) => ({
-      label: `${it.name} (${it.price}G)`,
+      label: `${it.name} (${it.price}どんぐり)`,
       disabled: this.state.gold < it.price,
       onClick: () => {
         this.state.gold -= it.price;
@@ -641,7 +792,7 @@ class ToriQuestGame {
   startBattle(bossId = null, onVictory = null) {
     const map = this.state.currentMap;
     const enemies = spawnEnemyGroup(map.encounters, this.db.monsters, bossId);
-    this.battle = { enemies, bossId, onVictory, comboCount: 0 };
+    this.battle = { enemies, bossId, onVictory, comboCount: 0, phase: 'active', resultBanner: '', resultSub: '', onConfirmResult: null };
     this.audio.playBgm(bossId ? 'boss' : 'battle');
     this.promptPlayerBattleCommand(`${enemies.map((e) => e.displayName).join('、')} があらわれた！`);
   }
@@ -705,7 +856,14 @@ class ToriQuestGame {
     this.enterExploreUi(logs.join(' '));
   }
 
-  executeBattleRound(heroAction) {
+  battleDelay(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  async executeBattleRound(heroAction) {
+    if (!this.battle || this.battle.animating || this.battle.phase !== 'active') return;
+    this.battle.animating = true;
+    this.ui.setCommands([{ label: '⚔ 行動中…', disabled: true, onClick: () => {} }]);
     const logs = [];
     const map = this.state.currentMap;
     const env = map.environment || [];
@@ -743,6 +901,7 @@ class ToriQuestGame {
 
         if (action.type === 'defend') {
           this.state.party.forEach((p) => { p.defending = true; });
+          this.audio.playSfx('defend');
           logs.push('パーティは羽をすぼめて防御態勢をとった！（被ダメージ半減）');
         } else if (action.type === 'combo') {
           this.state.bondGauge = 0;
@@ -755,7 +914,7 @@ class ToriQuestGame {
             aliveEnemies.forEach((e) => {
               const { mult } = getElementMultiplier(c.element, e, terrain);
               const dmg = Math.floor((act.stats.atk * c.power + act.stats.mag) * mult);
-              e.hp = Math.max(0, e.hp - dmg);
+              e.hp = Math.max(0, e.hp - dmg); e.hitFlash = 14;
             });
             this.battle.comboCount += 2;
             logs.push(`【${c.name}】敵全体に超威力の連携ダメージ！`);
@@ -790,7 +949,7 @@ class ToriQuestGame {
               const { mult, note } = getElementMultiplier(sk.element, e, terrain);
               const base = sk.type === 'magic_all' ? (sk.power + act.stats.mag * 0.8) : (act.stats.atk * sk.power);
               const dmg = Math.max(5, Math.floor((base - e.def / 3) * mult * comboBonus));
-              e.hp = Math.max(0, e.hp - dmg);
+              e.hp = Math.max(0, e.hp - dmg); e.hitFlash = 14;
               if (note) this.audio.playSfx('weak');
             });
             this.battle.comboCount++;
@@ -798,7 +957,7 @@ class ToriQuestGame {
           } else {
             const { mult, note } = getElementMultiplier(sk.element, targetEnemy, terrain);
             const dmg = Math.max(6, Math.floor((act.stats.atk * (sk.power || 1.45) - targetEnemy.def / 2) * mult * comboBonus));
-            targetEnemy.hp = Math.max(0, targetEnemy.hp - dmg);
+            targetEnemy.hp = Math.max(0, targetEnemy.hp - dmg); targetEnemy.hitFlash = 14;
             this.battle.comboCount++;
             if (note) this.audio.playSfx('weak');
             logs.push(`${bird.name}の${sk.name}！${note}${targetEnemy.displayName}に${dmg}ダメージ！`);
@@ -807,7 +966,7 @@ class ToriQuestGame {
           this.audio.playSfx('attack');
           const { mult, note } = getElementMultiplier('physical', targetEnemy, terrain);
           const dmg = Math.max(2, Math.floor((act.stats.atk * 1.15 - targetEnemy.def / 2 + Math.random() * 3) * mult * comboBonus));
-          targetEnemy.hp = Math.max(0, targetEnemy.hp - dmg);
+          targetEnemy.hp = Math.max(0, targetEnemy.hp - dmg); targetEnemy.hitFlash = 14;
           this.battle.comboCount++;
           this.state.bondGauge = Math.min(100, this.state.bondGauge + 15);
           logs.push(`${bird.name}の攻撃！${note}${targetEnemy.displayName}に${dmg}ダメージ！`);
@@ -828,10 +987,12 @@ class ToriQuestGame {
             });
             this.battle.comboCount = 0;
             this.audio.playSfx('boss');
+            this.battle.allyHitFlash = 16;
             logs.push(`💥 ${enemy.displayName}の『${enemy.telegraph.name}』が炸裂！`);
             continue;
-          } else if (Math.random() < 0.35) {
+          } else if (Math.random() < 0.42) {
             enemy.charging = true;
+            this.audio.playSfx('charge');
             logs.push(`⚠ 【行動予告】${enemy.displayName}は${enemy.telegraph.warn}`);
             continue;
           }
@@ -848,6 +1009,8 @@ class ToriQuestGame {
         let dmg = Math.max(1, Math.floor(enemy.atk - tStats.def / 2 + Math.random() * 3));
         if (target.defending) dmg = Math.max(1, Math.floor(dmg * 0.5));
         target.hp = Math.max(0, target.hp - dmg);
+        this.audio.playSfx('enemyHit');
+        this.battle.allyHitFlash = 12;
         const pinchBonus = target.hp > 0 && target.hp <= target.maxHp * 0.25 ? 25 : 10;
         this.state.bondGauge = Math.min(100, this.state.bondGauge + pinchBonus);
         logs.push(`${enemy.displayName}の攻撃！${target.name}に${dmg}ダメージ！`);
@@ -856,7 +1019,14 @@ class ToriQuestGame {
           logs.push(`${enemy.ailment.msg}${target.name}は『${STATUS_LABELS[enemy.ailment.type]}』になった！`);
         }
       }
+
+      // Live step-by-step combat pacing: show this action's log + sound + pause before next actor!
+      this.ui.renderHud(this.state);
+      this.ui.setMessage(logs.slice(-3).join('\n'));
+      await this.battleDelay(480);
     }
+    if (!this.battle) return;
+    this.battle.animating = false;
 
     if (this.battle.enemies.every((e) => e.hp <= 0)) {
       const mult = this.state.selectedCourse?.expMult || 1.0;
@@ -875,18 +1045,49 @@ class ToriQuestGame {
       const bondLogs = [...addBondExp(this.state.party, this.battle.bossId ? 25 : 8), ...increasePairAffinity(this.state, this.battle.bossId ? 15 : 5)];
       if (lvlLogs.length || bondLogs.length) this.audio.playSfx('levelup');
       const cb = this.battle.onVictory;
-      this.battle = null; this.audio.playBgm('mountain');
-      if (cb) cb();
-      else this.enterExploreUi(`魔物をたおした！EXP+${totalExp} / ${totalGold}G ${dropLog.length ? ' / ' + dropLog.join(',') + '獲得！' : ''} ${lvlLogs.join(' ')} ${bondLogs.join(' ')}`);
+      const isBossWin = Boolean(this.battle.bossId);
+      const rewardLine = `EXP+${totalExp} / +${totalGold}どんぐり${dropLog.length ? ' / ' + dropLog.join('、') : ''}`;
+      const finalHit = logs.slice(-2).join(' ');
+      const extraLogs = [...lvlLogs, ...bondLogs].join(' ');
+      const finishVictory = () => {
+        this.battle = null;
+        this.audio.playBgm('mountain');
+        if (cb) cb();
+        else this.enterExploreUi(`魔物をたおした！${rewardLine} ${extraLogs}`.trim());
+      };
+
+      this.battle.phase = 'victory';
+      this.battle.resultBanner = isBossWin ? '★ ヌシ撃破！勝利！ ★' : '★ 戦闘勝利！ ★';
+      this.battle.resultSub = rewardLine;
+      this.battle.onConfirmResult = finishVictory;
+      this.audio.playSfx('levelup');
+      this.ui.renderHud(this.state);
+      this.ui.setMessage(
+        `${finalHit ? finalHit + '\n' : ''}${isBossWin ? '🏆 強敵・山のヌシを打ち倒した！' : '🏆 魔物をたおした！'} ${rewardLine}${extraLogs ? '\n' + extraLogs : ''}`
+      );
+      this.ui.setCommands([
+        { label: isBossWin ? '👑 頂上へ戻る（つぎへ）' : '▶ フィールドへ戻る（つぎへ）', onClick: finishVictory }
+      ]);
       return;
     }
 
     if (this.state.party.every((p) => p.hp <= 0)) {
-      this.battle = null;
-      this.state.party.forEach((p) => { p.hp = p.maxHp; p.mp = p.maxMp; p.status = null; });
-      this.state.player = { ...this.state.currentMap.start };
-      this.audio.playBgm('mountain');
-      this.enterExploreUi('パーティは力尽きた…安全な登山口まで運ばれ体力を回復した！');
+      const finishDefeat = () => {
+        this.battle = null;
+        this.state.party.forEach((p) => { p.hp = p.maxHp; p.mp = p.maxMp; p.status = null; });
+        this.state.player = { ...this.state.currentMap.start };
+        this.audio.playBgm('mountain');
+        this.enterExploreUi('パーティは力尽きた…安全な登山口まで運ばれ体力を回復した！');
+      };
+      this.battle.phase = 'defeat';
+      this.battle.resultBanner = 'パーティは力尽きた…';
+      this.battle.resultSub = '安全な登山口まで運ばれます';
+      this.battle.onConfirmResult = finishDefeat;
+      this.ui.renderHud(this.state);
+      this.ui.setMessage(`${logs.slice(-2).join('\n')}\nパーティは力尽きてしまった…`);
+      this.ui.setCommands([
+        { label: '▶ 登山口へ戻る', onClick: finishDefeat }
+      ]);
       return;
     }
 
@@ -988,7 +1189,7 @@ class ToriQuestGame {
     if (this.glide) return;
     SaveManager.save(this.state);
     this.audio.playSfx('heal');
-    this.ui.setMessage('冒険の書（v1.2.1）に記録しました！');
+    this.ui.setMessage('冒険の書（v1.4.1）に記録しました！');
     this.ui.setCommands([
       { label: '⬇ JSONセーブ書き出し', onClick: () => SaveManager.exportJson(this.state) },
       { label: '↩ もどる', onClick: () => this.enterExploreUi('冒険を再開します。') }
@@ -1069,7 +1270,8 @@ class ToriQuestGame {
       } else {
         this.renderer.renderMountainMap(
           this.state.currentMap, this.state.player, this.state.party, this.state.trail || [],
-          this.state.timeOfDay, this.state.weather, this.sunriseAlpha, this.activeBubble
+          this.state.timeOfDay, this.state.weather, this.sunriseAlpha, this.activeBubble,
+          { flags: this.state.flags, mountainId: this.state.currentMountainId, currentTier: this.state.currentTier, monstersDb: this.db.monsters }
         );
       }
     }

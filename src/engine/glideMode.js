@@ -606,7 +606,7 @@ export class SkyGlideSession {
 
     // 7. Sky HUD with Mountain Name, Wind Character & Vista Stage!
     ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
-    ctx.fillRect(10, 10, 460, 84);
+    ctx.fillRect(10, 10, 480, 98);
     ctx.fillStyle = '#fef08a'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'left';
     ctx.fillText(`🌬 ${this.theme.name} 大空滑空 | 風: ${this.theme.windLabel}`, 18, 28);
     ctx.fillStyle = '#86efac';
@@ -615,6 +615,8 @@ export class SkyGlideSession {
     ctx.fillText(`飛行特性: ${this.style.label}`, 18, 64);
     ctx.fillStyle = '#ffffff';
     const altCapMark = this.altitude >= this.maxAltCap - 1 ? '（最高到達）' : '';
-    ctx.fillText(`高度: ${Math.round(this.altitude)}m${altCapMark}  残り拾得:${Math.max(0, this.remainingLoot - this.totalPicked)}  🪶羽:${this.collected.feathers}  🌰木の実:${this.collected.nuts}`, 18, 82);
+    ctx.fillText(`高度: ${Math.round(this.altitude)}m / 目標${this.theme.targetAlt}m${altCapMark}  残り拾得:${Math.max(0, this.remainingLoot - this.totalPicked)}  🪶羽:${this.collected.feathers}  🌰どんぐり:${this.collected.nuts * 15}`, 18, 82);
+    ctx.fillStyle = '#fde68a'; ctx.font = 'bold 11px monospace';
+    ctx.fillText('目的: 白い気流に乗って目標高度で「空の発見」登録＆羽(素材)・木の実(どんぐり)を拾おう！', 18, 100);
   }
 }

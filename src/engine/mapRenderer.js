@@ -156,7 +156,7 @@ export class MapRenderer {
     this.applyTimeAndWeather(state.timeOfDay, state.weather);
   }
 
-  renderMountainMap(mapData, player, party, trail, timeOfDay, weather, sunriseAlpha = 0, bubble = null) {
+  renderMountainMap(mapData, player, party, trail, timeOfDay, weather, sunriseAlpha = 0, bubble = null, extra = {}) {
     const { ctx, canvas } = this;
     this.tick++;
     ctx.fillStyle = '#111820';
@@ -200,6 +200,8 @@ export class MapRenderer {
         } else if (ch === 'N' || ch === 'H') {
           ctx.fillStyle = '#c97a3d'; ctx.fillRect(px + 4, py + 8, tile - 8, tile - 12);
           ctx.fillStyle = '#8b2f2f'; ctx.fillRect(px + 2, py + 4, tile - 4, 8);
+          ctx.fillStyle = '#fef08a'; ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center';
+          ctx.fillText(ch === 'H' ? '小屋' : '巣', px + tile / 2, py + tile - 6);
         } else if (ch === '^') {
           ctx.fillStyle = isAlpine ? '#64748b' : '#78350f';
           ctx.fillRect(px + 2, py + 6, tile - 4, tile - 10);
@@ -222,9 +224,47 @@ export class MapRenderer {
           ctx.fillStyle = ch === 'R' ? '#f472b6' : ch === 'Q' ? '#a855f7' : '#38bdf8';
           ctx.fillRect(px + 8, py + 8, tile - 16, tile - 16);
         } else if (ch === 'B') {
-          ctx.fillStyle = '#dc2626'; ctx.fillRect(px + 5, py + 5, tile - 10, tile - 10);
+          const bKey = `${extra.mountainId || ''}_${extra.currentTier || mapData.tier || 1}_${x},${y}`;
+          const defeated = Boolean(extra.flags && extra.flags[bKey]);
+          const cx = px + tile / 2;
+          const cy = py + tile / 2;
+          if (defeated) {
+            // Golden cleared summit monument
+            ctx.fillStyle = 'rgba(250, 204, 21, 0.28)';
+            ctx.beginPath(); ctx.arc(cx, cy, tile * 0.46, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(px + 8, py + 8, tile - 16, tile - 16);
+            ctx.fillStyle = '#1e293b'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center';
+            ctx.fillText('山頂', cx, cy + 4);
+          } else {
+            // Pulsing crimson/gold boss aura + boss silhouette + floating BOSS badge!
+            const pulse = 0.5 + 0.5 * Math.sin(this.tick * 0.14);
+            ctx.fillStyle = `rgba(220, 38, 38, ${0.22 + pulse * 0.24})`;
+            ctx.beginPath(); ctx.arc(cx, cy, tile * (0.48 + pulse * 0.14), 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(cx, cy, tile * (0.44 + pulse * 0.08), 0, Math.PI * 2); ctx.stroke();
+
+            const ev = mapData.events && mapData.events[`${x},${y}`];
+            const bossMon = ev && extra.monstersDb ? extra.monstersDb[ev.bossId] : null;
+            this.drawMiniBossOnTile(cx, cy, tile, bossMon);
+
+            // Bouncing BOSS label above tile
+            const bobY = Math.sin(this.tick * 0.16) * 2.5;
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(cx - 22, py - 15 + bobY, 44, 14);
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 1.2;
+            ctx.strokeRect(cx - 22, py - 15 + bobY, 44, 14);
+            ctx.fillStyle = '#fef08a';
+            ctx.font = 'bold 10px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('BOSS!', cx, py - 5 + bobY);
+          }
         } else if (ch === 'S' || ch === 'P' || ch === 'E') {
-          ctx.fillStyle = '#facc15'; ctx.fillRect(px + 6, py + 6, tile - 12, tile - 12);
+          ctx.fillStyle = '#facc15'; ctx.fillRect(px + 5, py + 5, tile - 10, tile - 10);
+          ctx.fillStyle = '#1e293b'; ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center';
+          ctx.fillText(ch === 'S' ? '次▲' : ch === 'P' ? '戻▼' : '下山', px + tile / 2, py + tile / 2 + 3);
         }
       }
     }
@@ -260,7 +300,65 @@ export class MapRenderer {
     }
 
     this.applyTimeAndWeather(timeOfDay, weather);
+
+    // Directional Boss Guide Banner whenever an undefeated Boss exists on this map tier!
+    let bossPos = null;
+    for (let y = 0; y < rows; y++) {
+      const bxIdx = mapData.grid[y].indexOf('B');
+      if (bxIdx !== -1) {
+        const bKey = `${extra.mountainId || ''}_${extra.currentTier || mapData.tier || 1}_${bxIdx},${y}`;
+        if (!(extra.flags && extra.flags[bKey])) {
+          const ev = mapData.events && mapData.events[`${bxIdx},${y}`];
+          const bossMon = ev && extra.monstersDb ? extra.monstersDb[ev.bossId] : null;
+          bossPos = { x: bxIdx, y, name: bossMon?.name || '山のヌシ' };
+        }
+      }
+    }
+    if (bossPos) {
+      const dx = bossPos.x - player.x;
+      const dy = bossPos.y - player.y;
+      const dir = Math.abs(dy) >= Math.abs(dx)
+        ? (dy < 0 ? '北（↑）' : '南（↓）')
+        : (dx < 0 ? '西（←）' : '東（→）');
+      const byBar = canvas.height - 32;
+      ctx.fillStyle = 'rgba(127, 29, 29, 0.90)';
+      ctx.fillRect(10, byBar, Math.min(canvas.width - 20, 420), 26);
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(10, byBar, Math.min(canvas.width - 20, 420), 26);
+      ctx.fillStyle = '#fef08a';
+      ctx.font = 'bold 12px monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`★ ヌシ出現中：${dir}の「BOSS!」へ（${bossPos.name}）`, 18, byBar + 17);
+    }
+
     if (sunriseAlpha > 0) this.renderSunriseLineup(party, sunriseAlpha);
+  }
+
+  drawMiniBossOnTile(cx, cy, tile, bossMon) {
+    const { ctx } = this;
+    const r = tile * 0.34;
+    const col = bossMon?.color || '#dc2626';
+    ctx.fillStyle = col;
+    if (bossMon?.shape === 'boss_eagle' || bossMon?.shape === 'bird') {
+      // Spread wings silhouette
+      ctx.beginPath();
+      ctx.moveTo(cx - r * 1.25, cy - r * 0.15);
+      ctx.quadraticCurveTo(cx - r * 0.5, cy - r * 0.9, cx, cy - r * 0.2);
+      ctx.quadraticCurveTo(cx + r * 0.5, cy - r * 0.9, cx + r * 1.25, cy - r * 0.15);
+      ctx.lineTo(cx + r * 0.45, cy + r * 0.75);
+      ctx.lineTo(cx - r * 0.45, cy + r * 0.75);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath(); ctx.arc(cx, cy - r * 0.05, r * 0.22, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    }
+    // Glowing fierce eyes
+    ctx.fillStyle = '#fef08a';
+    ctx.fillRect(cx - r * 0.42, cy - r * 0.25, 3, 3);
+    ctx.fillRect(cx + r * 0.18, cy - r * 0.25, 3, 3);
   }
 
   renderBattleScene(battle, party, timeOfDay, weather, terrainLabel) {
@@ -294,23 +392,66 @@ export class MapRenderer {
     const startX = (canvas.width - spacing * (alive.length - 1)) / 2;
 
     alive.forEach((enemy, i) => {
-      const cx = startX + i * spacing;
+      const shakeX = enemy.hitFlash > 0 ? Math.sin(this.tick * 1.8) * 7 : 0;
+      if (enemy.hitFlash > 0) enemy.hitFlash--;
+      const cx = startX + i * spacing + shakeX;
       const cy = 200 + Math.sin(this.tick * 0.1 + i) * 4;
       this.drawMonsterSprite(cx, cy, enemy);
+      if (enemy.hitFlash > 0) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.fillRect(cx - 38, cy - 38, 76, 76);
+      }
       if (enemy.charging) {
         ctx.fillStyle = '#dc2626'; ctx.fillRect(cx - 76, cy - 74, 152, 22);
         ctx.fillStyle = '#fef08a'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
         ctx.fillText(`⚠ 予兆: ${enemy.telegraph.name}`, cx, cy - 59);
       }
-      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 13px monospace'; ctx.textAlign = 'center';
-      ctx.fillText(`${enemy.displayName} (${enemy.hp}/${enemy.maxHp})`, cx, cy + 56);
+      // Crisp enemy HP bar
+      const barW = enemy.isBoss ? 116 : 84;
+      const barX = cx - barW / 2;
+      const barY = cy + 44;
+      const hpRatio = Math.max(0, Math.min(1, enemy.hp / Math.max(1, enemy.maxHp)));
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(barX, barY, barW, 8);
+      ctx.fillStyle = hpRatio > 0.5 ? '#22c55e' : hpRatio > 0.25 ? '#eab308' : '#ef4444';
+      ctx.fillRect(barX + 1, barY + 1, Math.round((barW - 2) * hpRatio), 6);
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1; ctx.strokeRect(barX, barY, barW, 8);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`${enemy.displayName} (${enemy.hp}/${enemy.maxHp})`, cx, cy + 68);
     });
 
-    // Draw 16x16 Party Birds along bottom!
+    // Celebratory Victory / Defeat Banner when battle finishes (stays visible until player clicks!)
+    if (battle.phase === 'victory' || battle.phase === 'defeat') {
+      const isWin = battle.phase === 'victory';
+      const boxW = Math.min(canvas.width - 60, 440);
+      const boxX = (canvas.width - boxW) / 2;
+      const boxY = 128;
+      ctx.fillStyle = isWin ? 'rgba(15, 23, 42, 0.92)' : 'rgba(30, 27, 46, 0.92)';
+      ctx.fillRect(boxX, boxY, boxW, 112);
+      ctx.strokeStyle = isWin ? '#facc15' : '#94a3b8';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(boxX, boxY, boxW, 112);
+
+      ctx.fillStyle = isWin ? '#fef08a' : '#cbd5e1';
+      ctx.font = 'bold 24px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(battle.resultBanner || (isWin ? '★ 戦闘勝利！ ★' : 'パーティは力尽きた…'), canvas.width / 2, boxY + 42);
+
+      if (battle.resultSub) {
+        ctx.fillStyle = isWin ? '#86efac' : '#f8fafc';
+        ctx.font = 'bold 14px monospace';
+        ctx.fillText(battle.resultSub, canvas.width / 2, boxY + 72);
+      }
+      ctx.fillStyle = '#7dd3fc';
+      ctx.font = 'bold 12px monospace';
+      ctx.fillText('▼ 下のボタン（または Enter）で次へ進む', canvas.width / 2, boxY + 98);
+    }
+
+    // Draw 16x16 Party Birds along bottom (hopping happily on Victory!)
     party.forEach((bird, i) => {
       if (bird.hp <= 0) return;
       const bx = 85 + i * 130;
-      const by = 335;
+      const hop = battle.phase === 'victory' ? Math.abs(Math.sin(this.tick * 0.22 + i)) * -12 : 0;
+      const by = 335 + hop;
       drawDetailedBird(ctx, bx, by, 54, bird, {
         tick: this.tick + i * 9, isRaining: weather === 'storm', isNight: timeOfDay === 'night'
       });
@@ -320,6 +461,12 @@ export class MapRenderer {
       }
     });
 
+    if (battle.allyHitFlash > 0) {
+      battle.allyHitFlash--;
+      ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)';
+      ctx.lineWidth = 14;
+      ctx.strokeRect(7, 7, canvas.width - 14, canvas.height - 14);
+    }
     if (party.some((p) => p.hp > 0 && p.hp <= p.maxHp * 0.25)) {
       const pulse = 0.12 + 0.1 * Math.sin(this.tick * 0.25);
       ctx.strokeStyle = `rgba(239, 68, 68, ${pulse * 3})`;

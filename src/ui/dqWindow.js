@@ -22,7 +22,7 @@ export class DqWindow {
       <span>📍 ${loc}</span>
       <span>🕒 ${timeLabels[state.timeOfDay]}</span>
       <span>🌤 ${weatherLabels[state.weather]}</span>
-      <span>💰 ${state.gold}G</span>
+      <span>🌰 ${state.gold}どんぐり</span>
       <span>${state.moveMode === 'fly' ? '🪽飛ぶ' : '🐾歩く'} 羽ST:${state.wingStamina ?? 10}/10</span>
       <span>✨ 絆${state.bondGauge}%${dawnTag}</span>
     `;

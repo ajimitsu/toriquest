@@ -44,8 +44,19 @@ export class AudioSynth {
         this.playTone(1760, 0.08, 'sine', 0.08, 0.07);
         break;
       case 'attack':
-        this.playTone(260, 0.06, 'sawtooth', 0.1, 0);
-        this.playTone(120, 0.09, 'square', 0.1, 0.05);
+        this.playTone(340, 0.055, 'square', 0.1, 0);
+        this.playTone(520, 0.075, 'triangle', 0.1, 0.045);
+        break;
+      case 'enemyHit':
+        this.playTone(145, 0.08, 'sawtooth', 0.12, 0);
+        this.playTone(88, 0.12, 'square', 0.11, 0.06);
+        break;
+      case 'defend':
+        this.playTone(660, 0.06, 'triangle', 0.09, 0);
+        this.playTone(880, 0.09, 'sine', 0.08, 0.05);
+        break;
+      case 'charge':
+        [196, 233, 294, 349].forEach((f, i) => this.playTone(f, 0.09, 'sawtooth', 0.08, i * 0.06));
         break;
       case 'weak':
         [523, 784, 1046].forEach((f, i) => this.playTone(f, 0.08, 'square', 0.1, i * 0.045));
