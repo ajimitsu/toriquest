@@ -25,7 +25,7 @@ export class DqWindow {
       <span>🌰 ${state.gold}どんぐり</span>
       <span>${state.moveMode === 'fly' ? '🪽飛ぶ' : '🐾歩く'} 羽ST:${state.wingStamina ?? 10}/10</span>
       <span>✨ 絆${state.bondGauge}%${dawnTag}</span>
-      <span>🏷 v1.5</span>
+      <span>🏷 v1.5.1</span>
     `;
 
     this.partyEl.innerHTML = state.party.map((b) => {

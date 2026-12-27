@@ -43,16 +43,17 @@ assert.ok(mainSrc.includes('openAdventureHint()') && mainSrc.includes('openHowTo
 console.log('ALL v1.4.1 PERCH REST & ADVENTURE HINT TESTS PASSED!');
 
 // 6. Verify v1.4.2 HUD version badge & Version Info menu
-assert.ok(dqSrc.includes('🏷 v1.5'), 'HUD must display always-visible version badge');
+assert.ok(dqSrc.includes('🏷 v1.5.1'), 'HUD must display always-visible version badge');
 assert.ok(mainSrc.includes('openVersionInfo(') && mainSrc.includes('🏷 バージョン情報'), 'main.js must provide Version Info command & dialog');
 console.log('ALL v1.4.2 VERSION BADGE & INFO SCREEN TESTS PASSED!');
 
-// 7. Verify v1.5 mobile D-pad placement (inside stage-col right under map) & 3 onboarding tutorials
+// 7. Verify v1.5.1 mobile D-pad placement & 3 onboarding tutorials
 const htmlSrc = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const stageStart = htmlSrc.indexOf('<section class="stage-col">');
 const stageEnd = htmlSrc.indexOf('</section>', stageStart);
 const stageHtml = htmlSrc.slice(stageStart, stageEnd);
 assert.ok(stageHtml.includes('class="mobile-pad"'), 'mobile-pad must be placed inside stage-col right beneath the map canvas!');
 assert.ok(stageHtml.includes('id="btnQuickHint"'), 'mobile-pad must include quick Hint button!');
+assert.ok(mainSrc.startsWith('import '), 'main.js must start cleanly with import statement (no stray top-level code!)');
 assert.ok(mainSrc.includes('showOpeningTutorial(') && mainSrc.includes('showWorldMapTutorial(') && mainSrc.includes('showYoteiTutorial('), 'main.js must include all 3 early-game onboarding tutorials!');
-console.log('ALL v1.5 MOBILE D-PAD LAYOUT & EARLY-GAME TUTORIAL TESTS PASSED!');
+console.log('ALL v1.5.1 MOBILE D-PAD LAYOUT & EARLY-GAME TUTORIAL TESTS PASSED!');

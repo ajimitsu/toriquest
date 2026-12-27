@@ -1,9 +1,4 @@
-if (!this.state.flags.tut_yotei_seen) {
-      this.state.flags.tut_yotei_seen = true;
-      this.showYoteiTutorial(course.name);
-    } else {
-      
-    }import { AudioSynth } from './engine/audioSynth.js';
+import { AudioSynth } from './engine/audioSynth.js';
 import { SaveManager, DEFAULT_WORLD_NODES } from './engine/saveManager.js';
 import { MapRenderer } from './engine/mapRenderer.js';
 import {
@@ -39,6 +34,7 @@ class ToriQuestGame {
   }
 
   async init() {
+    try {
     const [
       birds, skills, items, monsters, discoveries,
       maruyama, yoteizan, daisetsuzan, tomuraushi, tokachidake,
@@ -70,6 +66,10 @@ class ToriQuestGame {
     this.bindInputs();
     this.showTitleScreen();
     requestAnimationFrame((ts) => this.loop(ts));
+    } catch (err) {
+      console.error('Init failed:', err);
+      this.ui.setMessage(`読み込みエラーが発生しました：${err?.message || err}\nブラウザを再読み込みしてみてください。`);
+    }
   }
 
   createBirdInstance(template) {
@@ -87,10 +87,10 @@ class ToriQuestGame {
 
   showTitleScreen() {
     this.state = null;
-    this.ui.setMessage('『とりクエスト』v1.5（第1章・北海道9座完結版）へようこそ！\n円山から利尻山まで、日本列島ワールドマップと北海道百名山全9座の大冒険へ！');
+    this.ui.setMessage('『とりクエスト』v1.5.1（第1章・北海道9座完結版）へようこそ！\n円山から利尻山まで、日本列島ワールドマップと北海道百名山全9座の大冒険へ！');
     const btns = [{ label: '🐣 はじめから（ガラ類ガチャ）', onClick: () => this.runGacha() }];
     if (SaveManager.hasSave()) btns.push({ label: '💾 つづきから', onClick: () => this.loadSavedGame() });
-    btns.push({ label: '🏷 バージョン情報 (v1.5)', onClick: () => this.openVersionInfo(true) });
+    btns.push({ label: '🏷 バージョン情報 (v1.5.1)', onClick: () => this.openVersionInfo(true) });
     btns.push({ label: '🔊 音ON/OFF', onClick: () => this.toggleAudio() });
     this.ui.setCommands(btns);
   }
@@ -277,13 +277,13 @@ class ToriQuestGame {
   openVersionInfo(fromTitle = false) {
     this.ui.setMessage(
       '【🏷 バージョン情報】\n' +
-      '・現在のバージョン：とりクエスト v1.5 (Build 1.5.0)\n' +
-      '・セーブデータ形式：v1.5（v0.1〜v1.4.2からの自動引き継ぎ対応）\n' +
-      '・最近の更新：v1.5 スマホ十字キーをマップ直下へ移動＆序盤チュートリアル追加 / v1.4.2 バージョン表示 / v1.4.1 止まり木休憩＆冒険のヒント / v1.4 どんぐり通貨・戦闘の間合い＆効果音・滑空＆ご来光ガイド / v1.3 敵バランス・勝利画面・ボス可視化\n' +
+      '・現在のバージョン：とりクエスト v1.5.1 (Build 1.5.1)\n' +
+      '・セーブデータ形式：v1.5.1（v0.1〜v1.5からの自動引き継ぎ対応）\n' +
+      '・最近の更新：v1.5.1 起動修正＆スマホ十字キー直下配置＆序盤3段階チュートリアル / v1.4.2 バージョン表示 / v1.4.1 止まり木休憩＆冒険のヒント / v1.4 どんぐり通貨・戦闘の間合い＆効果音・滑空＆ご来光ガイド / v1.3 敵バランス・勝利画面・ボス可視化\n' +
       '※更新後に古い番号が出る場合は、ブラウザを再読み込みしてください。'
     );
     this.ui.setCommands([
-      { label: '↩ もどる', onClick: () => (fromTitle ? this.showTitle() : this.enterExploreUi('冒険を続けよう！')) }
+      { label: '↩ もどる', onClick: () => (fromTitle ? this.showTitleScreen() : this.enterExploreUi('冒険を続けよう！')) }
     ]);
   }
 
@@ -623,7 +623,12 @@ class ToriQuestGame {
         this.state.weather = this.state.currentMap.defaultWeather;
         this.state.inventory[c.startItem] = (this.state.inventory[c.startItem] || 0) + 1;
         this.audio.playBgm('mountain');
-        this.enterExploreUi(`${c.name}から羊蹄山へ入山！${c.desc}`);
+        if (!this.state.flags.tut_yotei_seen) {
+          this.state.flags.tut_yotei_seen = true;
+          this.showYoteiTutorial(c.name);
+        } else {
+          this.enterExploreUi(`${c.name}から羊蹄山へ入山！${c.desc}`);
+        }
       }
     }));
     btns.push({ label: '↩ もどる', onClick: () => this.enterExploreUi('日本列島マップに戻りました。') });
@@ -1270,7 +1275,7 @@ class ToriQuestGame {
     if (this.glide) return;
     SaveManager.save(this.state);
     this.audio.playSfx('heal');
-    this.ui.setMessage('冒険の書（v1.5）に記録しました！');
+    this.ui.setMessage('冒険の書（v1.5.1）に記録しました！');
     this.ui.setCommands([
       { label: '⬇ JSONセーブ書き出し', onClick: () => SaveManager.exportJson(this.state) },
       { label: '↩ もどる', onClick: () => this.enterExploreUi('冒険を再開します。') }

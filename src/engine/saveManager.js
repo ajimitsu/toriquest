@@ -1,5 +1,6 @@
-export const SAVE_KEY = 'tori_quest_v15_save';
+export const SAVE_KEY = 'tori_quest_v151_save';
 export const LEGACY_KEYS = [
+  'tori_quest_v15_save',
   'tori_quest_v142_save',
   'tori_quest_v141_save',
   'tori_quest_v14_save',
@@ -31,7 +32,7 @@ export class SaveManager {
   }
 
   static save(state) {
-    const payload = { version: '1.5.0', savedAt: new Date().toISOString(), state };
+    const payload = { version: '1.5.1', savedAt: new Date().toISOString(), state };
     localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
     return payload.savedAt;
   }
@@ -126,7 +127,7 @@ export class SaveManager {
   }
 
   static exportJson(state) {
-    const blob = new Blob([JSON.stringify({ version: '1.5.0', state }, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ version: '1.5.1', state }, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url; a.download = 'tori-quest-v12-save.json'; a.click();
