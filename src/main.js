@@ -82,9 +82,10 @@ class ToriQuestGame {
 
   showTitleScreen() {
     this.state = null;
-    this.ui.setMessage('『とりクエスト』v1.4.1（第1章・北海道9座完結版）へようこそ！\n円山から利尻山まで、日本列島ワールドマップと北海道百名山全9座の大冒険へ！');
+    this.ui.setMessage('『とりクエスト』v1.4.2（第1章・北海道9座完結版）へようこそ！\n円山から利尻山まで、日本列島ワールドマップと北海道百名山全9座の大冒険へ！');
     const btns = [{ label: '🐣 はじめから（ガラ類ガチャ）', onClick: () => this.runGacha() }];
     if (SaveManager.hasSave()) btns.push({ label: '💾 つづきから', onClick: () => this.loadSavedGame() });
+    btns.push({ label: '🏷 バージョン情報 (v1.4.2)', onClick: () => this.openVersionInfo(true) });
     btns.push({ label: '🔊 音ON/OFF', onClick: () => this.toggleAudio() });
     this.ui.setCommands(btns);
   }
@@ -154,7 +155,8 @@ class ToriQuestGame {
         { label: '🐦 鳥かご・装備', onClick: () => this.openPartyMenu() },
         { label: '💡 冒険のヒント', onClick: () => this.openAdventureHint() },
         { label: '📖 野鳥図鑑', onClick: () => this.openDex() },
-        { label: '💾 セーブ', onClick: () => this.quickSave() }
+        { label: '💾 セーブ', onClick: () => this.quickSave() },
+        { label: '🏷 バージョン情報', onClick: () => this.openVersionInfo(false) }
       ]);
     } else {
       const btns = [
@@ -168,7 +170,8 @@ class ToriQuestGame {
         { label: '🎒 どうぐ・素材', onClick: () => this.openInventoryMenu() },
         { label: '📜 クエスト・図鑑', onClick: () => this.openDex() },
         { label: '💾 セーブ', onClick: () => this.quickSave() },
-        { label: '🔊 音ON/OFF', onClick: () => this.toggleAudio() }
+        { label: '🔊 音ON/OFF', onClick: () => this.toggleAudio() },
+        { label: '🏷 バージョン情報', onClick: () => this.openVersionInfo(false) }
       ];
       if (this.state.timeOfDay === 'night') {
         btns.unshift({ label: '🌙 止まり木で休む（眠い！朝まで回復）', onClick: () => this.openPerchRest() });
@@ -209,6 +212,19 @@ class ToriQuestGame {
       this.audio.playSfx('chirp');
       this.enterExploreUi('🪽「飛ぶ」モードに切替！沢や岩場をスイスイ越えられるよ（強風の日は流されやすいので注意！）。');
     }
+  }
+
+  openVersionInfo(fromTitle = false) {
+    this.ui.setMessage(
+      '【🏷 バージョン情報】\n' +
+      '・現在のバージョン：とりクエスト v1.4.2 (Build 1.4.2)\n' +
+      '・セーブデータ形式：v1.4.2（v0.1〜v1.4.1からの自動引き継ぎ対応）\n' +
+      '・最近の更新：v1.4.2 バージョン表示 / v1.4.1 止まり木休憩＆冒険のヒント / v1.4 どんぐり通貨・戦闘の間合い＆効果音・滑空＆ご来光ガイド / v1.3 敵バランス・勝利画面・ボス可視化\n' +
+      '※更新後に古い番号が出る場合は、ブラウザを再読み込みしてください。'
+    );
+    this.ui.setCommands([
+      { label: '↩ もどる', onClick: () => (fromTitle ? this.showTitle() : this.enterExploreUi('冒険を続けよう！')) }
+    ]);
   }
 
   openPerchRest() {
@@ -1189,7 +1205,7 @@ class ToriQuestGame {
     if (this.glide) return;
     SaveManager.save(this.state);
     this.audio.playSfx('heal');
-    this.ui.setMessage('冒険の書（v1.4.1）に記録しました！');
+    this.ui.setMessage('冒険の書（v1.4.2）に記録しました！');
     this.ui.setCommands([
       { label: '⬇ JSONセーブ書き出し', onClick: () => SaveManager.exportJson(this.state) },
       { label: '↩ もどる', onClick: () => this.enterExploreUi('冒険を再開します。') }

@@ -41,3 +41,8 @@ assert.ok(mainSrc.includes('openPerchRest()') && mainSrc.includes('restOnPerch()
 assert.ok(mainSrc.includes('🌙 止まり木で休む（眠い！朝まで回復）'), 'Nighttime must promote perch rest button with sleep prompt');
 assert.ok(mainSrc.includes('openAdventureHint()') && mainSrc.includes('openHowToPlayGuide()'), 'main.js must include context-aware adventure hint & how-to-play guide');
 console.log('ALL v1.4.1 PERCH REST & ADVENTURE HINT TESTS PASSED!');
+
+// 6. Verify v1.4.2 HUD version badge & Version Info menu
+assert.ok(dqSrc.includes('🏷 v1.4.2'), 'HUD must display always-visible version badge');
+assert.ok(mainSrc.includes('openVersionInfo(') && mainSrc.includes('🏷 バージョン情報'), 'main.js must provide Version Info command & dialog');
+console.log('ALL v1.4.2 VERSION BADGE & INFO SCREEN TESTS PASSED!');
