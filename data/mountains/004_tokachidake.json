@@ -1,0 +1,95 @@
+{
+  "id": "tokachidake",
+  "number": 7,
+  "isHyakumeizan": true,
+  "name": "十勝岳",
+  "subtitle": "日本百名山 No.7・標高2077m（北海道・上川）",
+  "elevation_m": 2077,
+  "region": "北海道・上川",
+  "recommendedLevel": 11,
+  "terrain": "alpine_rock",
+  "terrainLabel": "活火山・強風礫帯（風技威力+25%）",
+  "environment": [
+    "alpine",
+    "high_wind"
+  ],
+  "defaultWeather": "high_wind",
+  "encounters": [
+    "ezo_okojo",
+    "haimatsu_golem",
+    "torikabuto_mage"
+  ],
+  "bossId": "tokachi_magma_king",
+  "width": 16,
+  "height": 11,
+  "start": {
+    "x": 2,
+    "y": 9
+  },
+  "grid": [
+    "################",
+    "######..B..#####",
+    "####..GG.GG..###",
+    "###.T.WW.###..U#",
+    "##..GG...###.G.#",
+    "##.H...^..Q...##",
+    "##..GG.....GG.##",
+    "###...####...###",
+    "##..G..#?C..G.##",
+    "##..E.......G.##",
+    "################"
+  ],
+  "events": {
+    "8,1": {
+      "type": "boss",
+      "bossId": "tokachi_magma_king",
+      "hasSunrise": true,
+      "title": "十勝岳 山頂（標高2077m）",
+      "preText": "火口壁の上で『噴煙の主・マグマスライム王』が待ち構えていた！",
+      "postText": "『マグマスライム王』を撃破！十勝岳の熱い風音が解放された！"
+    },
+    "3,5": {
+      "type": "hut",
+      "title": "望岳台 避難小屋",
+      "text": "望岳台 避難小屋で全回復＆セーブ！売店とクラフト台も使えるよ。"
+    },
+    "10,5": {
+      "type": "quest",
+      "questId": "q_tokachi",
+      "discoveryId": "tokachi_crater",
+      "title": "特殊クエスト：十勝連峰の風向き観測",
+      "text": "強風の中を飛び抜け、富良野盆地を見渡す風向きを記録した！（120G＆黒曜石獲得＆絆UP）",
+      "rewardGold": 120,
+      "rewardMat": "mat_obsidian"
+    },
+    "4,3": {
+      "type": "forage",
+      "itemId": "kokemomo",
+      "matId": "mat_spring",
+      "title": "グラウンド火口の噴煙",
+      "text": "赤褐色の火山礫と立ち昇る白い噴煙を観察した！（発見手帳に登録）",
+      "discoveryId": "tokachi_crater"
+    },
+    "9,8": {
+      "type": "secret_chest",
+      "itemId": "warm_honey",
+      "matId": "mat_feather",
+      "title": "十勝岳の秘密の巣",
+      "text": "ハイマツの隠し通路から秘密の巣を発見！『あたたかハチミツ』と『光る羽』を手に入れた！"
+    },
+    "4,9": {
+      "type": "exit_world",
+      "title": "下山して日本列島マップへ",
+      "text": "日本列島マップへ戻ります。"
+    },
+    "14,3": {
+      "type": "updraft",
+      "target": {
+        "x": 8,
+        "y": 2
+      },
+      "title": "十勝岳の上昇気流",
+      "text": "火山の大地から湧く熱い上昇気流に乗って十勝連峰を一望した！"
+    }
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "id": "rishirizan",
+  "number": 1,
+  "isHyakumeizan": true,
+  "name": "利尻山（利尻富士）",
+  "subtitle": "日本百名山 No.1・標高1721m（北海道・利尻島）",
+  "elevation_m": 1721,
+  "region": "北海道・利尻島",
+  "recommendedLevel": 14,
+  "terrain": "alpine_rock",
+  "terrainLabel": "海に浮かぶ独立峰・強風帯（風技威力+25%）",
+  "environment": [
+    "alpine",
+    "high_wind",
+    "cold"
+  ],
+  "defaultWeather": "clear",
+  "encounters": [
+    "ezo_okojo",
+    "haimatsu_golem",
+    "torikabuto_mage"
+  ],
+  "bossId": "rishiri_sea_eagle",
+  "width": 16,
+  "height": 11,
+  "start": {
+    "x": 2,
+    "y": 9
+  },
+  "grid": [
+    "################",
+    "######..B..#####",
+    "####..GG.GG..###",
+    "###.T.WW.###..U#",
+    "##..GG...###.G.#",
+    "##.H...^..Q...##",
+    "##..GG.....GG.##",
+    "###...####...###",
+    "##..G..#?C..G.##",
+    "##..E.......G.##",
+    "################"
+  ],
+  "events": {
+    "8,1": {
+      "type": "boss",
+      "bossId": "rishiri_sea_eagle",
+      "hasSunrise": true,
+      "title": "利尻山（利尻富士） 山頂（標高1721m）",
+      "preText": "第1章最終霊峰・利尻山（1,721m）山頂！『北の風王・利尻オオワシ』が最後の試練として舞い降りた！",
+      "postText": "🎉『北の風王・利尻オオワシ』を撃破！第1章・北海道の百名山9座の風音が共鳴し、津軽海峡を越える『北の渡り風』が復活した！（第2章・東北編へ続く！）"
+    },
+    "3,5": {
+      "type": "hut",
+      "title": "利尻山避難小屋（九合目）",
+      "text": "利尻山避難小屋（九合目）で全回復＆セーブ！売店とクラフト台も使えるよ。"
+    },
+    "10,5": {
+      "type": "quest",
+      "questId": "q_rishiri",
+      "discoveryId": "rishiri_sea_vista",
+      "title": "特殊クエスト：リシリヒナゲシの咲く稜線",
+      "text": "固有の高山植物リシリヒナゲシの可憐な花を発見し記録した！（120G＆黒曜石獲得＆絆UP）",
+      "rewardGold": 120,
+      "rewardMat": "mat_obsidian"
+    },
+    "4,3": {
+      "type": "forage",
+      "itemId": "kokemomo",
+      "matId": "mat_spring",
+      "title": "長官山と360度日本海の絶景",
+      "text": "海に浮かぶ利尻島の全周と礼文島・サロベツ原野を一望した！（発見手帳に登録）",
+      "discoveryId": "rishiri_sea_vista"
+    },
+    "9,8": {
+      "type": "secret_chest",
+      "itemId": "warm_honey",
+      "matId": "mat_feather",
+      "title": "利尻山（利尻富士）の秘密の巣",
+      "text": "ハイマツの隠し通路から秘密の巣を発見！『あたたかハチミツ』と『光る羽』を手に入れた！"
+    },
+    "4,9": {
+      "type": "exit_world",
+      "title": "下山して日本列島マップへ",
+      "text": "日本列島マップへ戻ります。"
+    },
+    "14,3": {
+      "type": "updraft",
+      "target": {
+        "x": 8,
+        "y": 2
+      },
+      "title": "利尻山（利尻富士）の上昇気流",
+      "text": "海に囲まれた利尻富士の気流に乗り、360度の青い海原と雲海へ飛び出した！"
+    }
+  }
+}

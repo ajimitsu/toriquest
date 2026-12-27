@@ -1,0 +1,13 @@
+{
+  "name": "tori-quest",
+  "version": "1.2.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/test_save_migration.mjs && node tests/test_discoveries.mjs && node tests/test_glide.mjs",
+    "test:save": "node tests/test_save_migration.mjs",
+    "test:discoveries": "node tests/test_discoveries.mjs",
+    "test:glide": "node tests/test_glide.mjs"
+  },
+  "description": "Tori Quest v1.2.1 - 10 Distinct Hokkaido Glide Landmarks & Winds + 26 Separated Ground/Sky Discoveries"
+}

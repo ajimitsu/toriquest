@@ -1,0 +1,95 @@
+{
+  "id": "poroshiri",
+  "number": 8,
+  "isHyakumeizan": true,
+  "name": "幌尻岳",
+  "subtitle": "日本百名山 No.8・標高2052m（北海道・日高）",
+  "elevation_m": 2052,
+  "region": "北海道・日高",
+  "recommendedLevel": 12,
+  "terrain": "stream",
+  "terrainLabel": "日高激流・沢渡り帯（水技威力+25%）",
+  "environment": [
+    "forest",
+    "cold"
+  ],
+  "defaultWeather": "clear",
+  "encounters": [
+    "ezo_okojo",
+    "torikabuto_mage",
+    "haimatsu_golem"
+  ],
+  "bossId": "poroshiri_river_lord",
+  "width": 16,
+  "height": 11,
+  "start": {
+    "x": 2,
+    "y": 9
+  },
+  "grid": [
+    "################",
+    "######..B..#####",
+    "####..GG.GG..###",
+    "###.T.WW.###..U#",
+    "##..GG...###.G.#",
+    "##.H...^..Q...##",
+    "##..GG.....GG.##",
+    "###...####...###",
+    "##..G..#?C..G.##",
+    "##..E.......G.##",
+    "################"
+  ],
+  "events": {
+    "8,1": {
+      "type": "boss",
+      "bossId": "poroshiri_river_lord",
+      "hasSunrise": true,
+      "title": "幌尻岳 山頂（標高2052m）",
+      "preText": "日高最高峰・幌尻岳（2,052m）の霧から『日高の激流ヌシ・幌尻水龍』が現れた！",
+      "postText": "『幌尻水龍』を撃破！最難関・日高の風音が解放された！"
+    },
+    "3,5": {
+      "type": "hut",
+      "title": "幌尻山荘",
+      "text": "幌尻山荘で全回復＆セーブ！売店とクラフト台も使えるよ。"
+    },
+    "10,5": {
+      "type": "quest",
+      "questId": "q_poroshiri",
+      "discoveryId": "poroshiri_river",
+      "title": "特殊クエスト：七つ沼カールの氷河跡",
+      "text": "山頂直下に広がる七つ沼カール（圏谷）の絶景を記録した！（120G＆黒曜石獲得＆絆UP）",
+      "rewardGold": 120,
+      "rewardMat": "mat_obsidian"
+    },
+    "4,3": {
+      "type": "forage",
+      "itemId": "kokemomo",
+      "matId": "mat_spring",
+      "title": "額平川の幾重の渡渉",
+      "text": "澄んだ日高の激流を「飛ぶ」モードで軽やかに越えた！（発見手帳に登録）",
+      "discoveryId": "poroshiri_river"
+    },
+    "9,8": {
+      "type": "secret_chest",
+      "itemId": "warm_honey",
+      "matId": "mat_feather",
+      "title": "幌尻岳の秘密の巣",
+      "text": "ハイマツの隠し通路から秘密の巣を発見！『あたたかハチミツ』と『光る羽』を手に入れた！"
+    },
+    "4,9": {
+      "type": "exit_world",
+      "title": "下山して日本列島マップへ",
+      "text": "日本列島マップへ戻ります。"
+    },
+    "14,3": {
+      "type": "updraft",
+      "target": {
+        "x": 8,
+        "y": 2
+      },
+      "title": "幌尻岳の上昇気流",
+      "text": "日高山脈の深い谷から吹き上げる気流に乗って七つ沼カールを見下ろした！"
+    }
+  }
+}

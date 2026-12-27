@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>とりクエスト 〜渡り鳥と日本百名山の大冒険〜 v1.2.1</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-layout="auto">
+  <div class="game-shell">
+    <header class="dq-box top-bar">
+      <div class="env-hud" id="envHud"><span>とりクエスト v1.2.1</span></div>
+      <button id="layoutToggleBtn" class="mode-btn">表示: 自動</button>
+    </header>
+
+    <main class="main-grid">
+      <section class="stage-col">
+        <div class="canvas-wrap"><canvas id="gameCanvas" width="640" height="440"></canvas></div>
+        <div class="dq-box message-box" id="dqMessage">読み込み中...</div>
+      </section>
+
+      <aside class="side-col">
+        <div class="party-hud" id="partyHud"></div>
+        <div class="dq-box commands-box" id="dqCommands"></div>
+
+        <div class="mobile-pad">
+          <div class="dpad">
+            <button id="btnUp" class="pad-btn">▲</button>
+            <div class="dpad-mid">
+              <button id="btnLeft" class="pad-btn">◀</button>
+              <div class="pad-center"></div>
+              <button id="btnRight" class="pad-btn">▶</button>
+            </div>
+            <button id="btnDown" class="pad-btn">▼</button>
+          </div>
+          <div class="action-hint">
+            <div class="swipe-tip">スワイプ・長押しで移動OK</div>
+            <div class="quick-btns">
+              <button id="btnQuickMenu" class="ab-btn">トーク</button>
+              <button id="btnQuickSave" class="ab-btn ab-primary">セーブ</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="dq-box pc-hint">
+          <div><strong>PC操作:</strong> 矢印キー / WASD で移動・探索</div>
+          <div>茂みの光る点（隠し通路）や夜の野鳥も探してみよう！</div>
+        </div>
+      </aside>
+    </main>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

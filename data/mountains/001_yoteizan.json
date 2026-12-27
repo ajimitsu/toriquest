@@ -1,0 +1,284 @@
+{
+  "id": "yoteizan",
+  "number": 1,
+  "isHyakumeizan": true,
+  "name": "羊蹄山（蝦夷富士）",
+  "subtitle": "日本百名山モデル第1号・標高1,898m（3階層）",
+  "elevation_m": 1898,
+  "region": "北海道・後志",
+  "recommendedLevel": 8,
+  "courses": [
+    {
+      "id": "makkari",
+      "name": "真狩コース",
+      "difficulty": "標準（初回おすすめ）",
+      "desc": "最も緩やかな王道ルート。九合目から避難小屋へ約15分。",
+      "expMult": 1.0,
+      "startItem": "yakuso"
+    },
+    {
+      "id": "hirafu",
+      "name": "比羅夫コース",
+      "difficulty": "標準（展望＆上昇気流）",
+      "desc": "半月湖近くから登る人気ルート。上昇気流ショートカットあり。",
+      "expMult": 1.05,
+      "startItem": "kokemomo"
+    },
+    {
+      "id": "kyogoku",
+      "name": "京極コース",
+      "difficulty": "やや難（湧水・素材特化）",
+      "desc": "ふきだし公園方面からの急登。クラフト素材の入手が豊富。",
+      "expMult": 1.15,
+      "startItem": "dokukeshi"
+    },
+    {
+      "id": "kimobetsu",
+      "name": "喜茂別コース",
+      "difficulty": "上級（最短急登・EXP+30%）",
+      "desc": "急傾斜が続く健脚向け。獲得経験値+30%！",
+      "expMult": 1.3,
+      "startItem": "warm_honey"
+    }
+  ],
+  "tiers": [
+    {
+      "tier": 1,
+      "name": "第1層：樹林帯（登山口〜六合目）",
+      "terrain": "stream",
+      "terrainLabel": "樹林・湧水帯（水技威力+25%）",
+      "environment": [
+        "forest",
+        "cold"
+      ],
+      "defaultWeather": "clear",
+      "encounters": [
+        "ezo_abu",
+        "torikabuto_mage",
+        "urushi_slime"
+      ],
+      "nightDex": [
+        "toratsugumi"
+      ],
+      "width": 16,
+      "height": 11,
+      "start": {
+        "x": 2,
+        "y": 9
+      },
+      "grid": [
+        "################",
+        "######..S..#####",
+        "####..GG.GG..###",
+        "###.TWW###..U.##",
+        "##..GG.###.GG.##",
+        "##.R...###....##",
+        "##..GG.....GG.##",
+        "###....###...###",
+        "##..G..###..T.##",
+        "##..E.......G.##",
+        "################"
+      ],
+      "events": {
+        "3,5": {
+          "type": "recruit",
+          "companionId": "shimaenaga",
+          "title": "エゾマツ林のエナガ団子",
+          "text": "シマエナガ『ジュリリ！羊蹄山の上はすごく寒いから、ぼくの「雪だるまバリア」と「ふわもこヒール」でみんなを守るよ！』",
+          "dexUnlock": [
+            "shimaenaga"
+          ]
+        },
+        "4,3": {
+          "type": "forage",
+          "itemId": "kokemomo",
+          "matId": "mat_spring",
+          "title": "湧水の恵み",
+          "text": "冷たい湧水で「こけももジュース」と『湧水のしずく』を手に入れた！"
+        },
+        "12,8": {
+          "type": "forage",
+          "itemId": "warm_honey",
+          "matId": "mat_resin",
+          "title": "倒木の巣穴ポイント",
+          "text": "倒木を掘って「あたたかハチミツ」と『ハイマツの樹脂』を見つけた！"
+        },
+        "12,3": {
+          "type": "updraft",
+          "target": {
+            "x": 8,
+            "y": 1
+          },
+          "title": "比羅夫の上昇気流",
+          "text": "気流に乗って六合目の境目まで一気に滑空した！"
+        },
+        "8,1": {
+          "type": "next_tier",
+          "nextTier": 2,
+          "title": "七合目・森林限界へ",
+          "text": "ハイマツ帯（第2層：森林限界＆避難小屋）へ突入！"
+        },
+        "4,9": {
+          "type": "exit_world",
+          "title": "下山して日本列島マップへ",
+          "text": "日本列島マップへ戻ります。"
+        }
+      }
+    },
+    {
+      "tier": 2,
+      "name": "第2層：森林限界＆九合目・羊蹄山避難小屋",
+      "terrain": "fog_ridge",
+      "terrainLabel": "森林限界・濃霧帯（音技必中）",
+      "environment": [
+        "alpine",
+        "fog",
+        "cold"
+      ],
+      "defaultWeather": "fog",
+      "encounters": [
+        "haimatsu_golem",
+        "benitengutake",
+        "ezo_abu"
+      ],
+      "width": 16,
+      "height": 11,
+      "start": {
+        "x": 8,
+        "y": 9
+      },
+      "grid": [
+        "################",
+        "######..S..#####",
+        "####..GG.GG..###",
+        "###.G..###..G.##",
+        "##..H..#F#..R.##",
+        "##..GG.^.#.GG.##",
+        "###.T..###.?C.##",
+        "##..GG.....GG.##",
+        "###....###...###",
+        "######..P..#####",
+        "################"
+      ],
+      "events": {
+        "4,4": {
+          "type": "hut",
+          "title": "羊蹄山避難小屋（九合目・木造2階建て）",
+          "text": "避難小屋で全回復＆セーブ！売店とクラフト台が使えるよ。"
+        },
+        "8,4": {
+          "type": "guide",
+          "title": "避難小屋の村鳥ガイド",
+          "text": "村鳥『九合目から上は強風と細い岩場だよ！「防風ケープ」を装備かクラフトして、山頂のオジロワシが翼を広げたら「ぼうぎょ」や「雪だるまバリア」で耐えるんだピィ！右下のハイマツに隠し巣がある噂も…』",
+          "dexUnlock": [
+            "ginzanmashiko"
+          ]
+        },
+        "12,4": {
+          "type": "recruit",
+          "companionId": "hoshigarasu",
+          "title": "ハイマツ帯の案内鳥・ホシガラス",
+          "text": "ホシガラス『ガァー！お鉢めぐりの強風ならオレに任せな！パーティ（または鳥かご）に加わった！』",
+          "dexUnlock": [
+            "hoshigarasu"
+          ]
+        },
+        "4,6": {
+          "type": "forage",
+          "itemId": "yotei_bell",
+          "isGear": true,
+          "matId": "mat_resin",
+          "title": "高山植物のお花畑",
+          "text": "イワブクロの岩陰で『羊蹄山の鈴』と『ハイマツの樹脂』を見つけた！"
+        },
+        "12,6": {
+          "type": "secret_chest",
+          "itemId": "ezo_feather_crown",
+          "isGear": true,
+          "title": "ハイマツ隠し通路：秘密の巣",
+          "text": "ハイマツの隠し抜け道を発見！秘宝『蝦夷富士の羽飾り』を手に入れた！"
+        },
+        "8,1": {
+          "type": "next_tier",
+          "nextTier": 3,
+          "title": "北山・火口壁お鉢めぐりへ",
+          "text": "外輪山へ出た！強風の吹き荒れる第3層『お鉢めぐり〜山頂（1,898m）』へ！"
+        },
+        "8,9": {
+          "type": "prev_tier",
+          "nextTier": 1,
+          "title": "第1層・樹林帯へ戻る",
+          "text": "樹林帯へ下ります。"
+        }
+      }
+    },
+    {
+      "tier": 3,
+      "name": "第3層：北山（1,843m）＆火口壁お鉢めぐり〜山頂（1,898m）",
+      "terrain": "alpine_rock",
+      "terrainLabel": "火口壁・岩稜帯（風技威力+25%）",
+      "environment": [
+        "alpine",
+        "high_wind",
+        "cold"
+      ],
+      "defaultWeather": "high_wind",
+      "encounters": [
+        "ezo_okojo",
+        "haimatsu_golem",
+        "benitengutake"
+      ],
+      "bossId": "yotei_eagle_king",
+      "width": 16,
+      "height": 11,
+      "start": {
+        "x": 8,
+        "y": 9
+      },
+      "grid": [
+        "################",
+        "####...B....####",
+        "###.GG...GG..###",
+        "##.G..###..G..##",
+        "##.Q.#####.T..##",
+        "##.G.#####.G..##",
+        "##.G..^^^..G..##",
+        "###.GG...GG..###",
+        "####...G....####",
+        "######..P..#####",
+        "################"
+      ],
+      "events": {
+        "3,4": {
+          "type": "quest",
+          "questId": "yotei_pika",
+          "title": "特殊クエスト：北山（1,843m）のエゾナキウサギ調査",
+          "text": "ガレ場から「ピィッ！」とエゾナキウサギが顔を出した！鳴き声を記録してクエスト達成！（100G＆『黒曜石のかけら』獲得＆絆UP）",
+          "rewardGold": 100,
+          "rewardMat": "mat_obsidian"
+        },
+        "11,4": {
+          "type": "forage",
+          "itemId": "mangetsuso",
+          "matId": "mat_obsidian",
+          "title": "南東の痩せた岩場（火口壁）",
+          "text": "足元に気をつけながら「まんげつそう」と『黒曜石のかけら』を採取した！"
+        },
+        "7,1": {
+          "type": "boss",
+          "bossId": "yotei_eagle_king",
+          "hasSunrise": true,
+          "title": "羊蹄山 山頂（標高1,898m）",
+          "preText": "吹き荒れる高山の風の中、『蝦夷富士のヌシ・オジロワシ』が舞い降りた！（行動予告を見逃さず防御＆水・音弱点を突け！）",
+          "postText": "『蝦夷富士のヌシ・オジロワシ』を撃破！百名山第1座『羊蹄山』を完全制覇！山頂で「ご来光を待つ」と特別なイベントが見られるぞ！"
+        },
+        "8,9": {
+          "type": "prev_tier",
+          "nextTier": 2,
+          "title": "九合目・避難小屋へ戻る",
+          "text": "第2層（森林限界・避難小屋）へ戻ります。"
+        }
+      }
+    }
+  ]
+}

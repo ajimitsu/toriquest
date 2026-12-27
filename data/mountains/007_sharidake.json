@@ -1,0 +1,95 @@
+{
+  "id": "sharidake",
+  "number": 3,
+  "isHyakumeizan": true,
+  "name": "斜里岳",
+  "subtitle": "日本百名山 No.3・標高1547m（北海道・オホーツク）",
+  "elevation_m": 1547,
+  "region": "北海道・オホーツク",
+  "recommendedLevel": 10,
+  "terrain": "stream",
+  "terrainLabel": "滝と沢登り帯（水技威力+25%）",
+  "environment": [
+    "forest",
+    "cold"
+  ],
+  "defaultWeather": "clear",
+  "encounters": [
+    "ezo_abu",
+    "torikabuto_mage",
+    "ezo_okojo"
+  ],
+  "bossId": "shari_otter",
+  "width": 16,
+  "height": 11,
+  "start": {
+    "x": 2,
+    "y": 9
+  },
+  "grid": [
+    "################",
+    "######..B..#####",
+    "####..GG.GG..###",
+    "###.T.WW.###..U#",
+    "##..GG...###.G.#",
+    "##.H...^..Q...##",
+    "##..GG.....GG.##",
+    "###...####...###",
+    "##..G..#?C..G.##",
+    "##..E.......G.##",
+    "################"
+  ],
+  "events": {
+    "8,1": {
+      "type": "boss",
+      "bossId": "shari_otter",
+      "hasSunrise": true,
+      "title": "斜里岳 山頂（標高1547m）",
+      "preText": "斜里岳（1,547m）山頂で『清流の守り手・シャリカワウソ霊』が試練を挑んできた！",
+      "postText": "『シャリカワウソ霊』を撃破！斜里岳の清らかな風音が解放された！"
+    },
+    "3,5": {
+      "type": "hut",
+      "title": "清岳荘",
+      "text": "清岳荘で全回復＆セーブ！売店とクラフト台も使えるよ。"
+    },
+    "10,5": {
+      "type": "quest",
+      "questId": "q_shari",
+      "discoveryId": "shari_waterfall",
+      "title": "特殊クエスト：馬の背の細尾根渡り",
+      "text": "オホーツクの広大な畑と知床連山を望む馬の背を制覇した！（120G＆黒曜石獲得＆絆UP）",
+      "rewardGold": 120,
+      "rewardMat": "mat_obsidian"
+    },
+    "4,3": {
+      "type": "forage",
+      "itemId": "kokemomo",
+      "matId": "mat_spring",
+      "title": "羽衣の滝と沢登りルート",
+      "text": "白糸のように流れ落ちる羽衣の滝のしぶきを浴びた！（発見手帳に登録）",
+      "discoveryId": "shari_waterfall"
+    },
+    "9,8": {
+      "type": "secret_chest",
+      "itemId": "warm_honey",
+      "matId": "mat_feather",
+      "title": "斜里岳の秘密の巣",
+      "text": "ハイマツの隠し通路から秘密の巣を発見！『あたたかハチミツ』と『光る羽』を手に入れた！"
+    },
+    "4,9": {
+      "type": "exit_world",
+      "title": "下山して日本列島マップへ",
+      "text": "日本列島マップへ戻ります。"
+    },
+    "14,3": {
+      "type": "updraft",
+      "target": {
+        "x": 8,
+        "y": 2
+      },
+      "title": "斜里岳の上昇気流",
+      "text": "斜里岳の滝しぶきに乗る気流でオホーツク平野の上空へ舞い上がった！"
+    }
+  }
+}

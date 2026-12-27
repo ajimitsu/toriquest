@@ -1,0 +1,95 @@
+{
+  "id": "akandake",
+  "number": 4,
+  "isHyakumeizan": true,
+  "name": "阿寒岳（雌阿寒岳）",
+  "subtitle": "日本百名山 No.4・標高1499m（北海道・釧路）",
+  "elevation_m": 1499,
+  "region": "北海道・釧路",
+  "recommendedLevel": 9,
+  "terrain": "fog_ridge",
+  "terrainLabel": "火口湖・硫黄帯（音技必中）",
+  "environment": [
+    "alpine",
+    "fog"
+  ],
+  "defaultWeather": "clear",
+  "encounters": [
+    "ezo_abu",
+    "torikabuto_mage",
+    "benitengutake"
+  ],
+  "bossId": "akan_wisp",
+  "width": 16,
+  "height": 11,
+  "start": {
+    "x": 2,
+    "y": 9
+  },
+  "grid": [
+    "################",
+    "######..B..#####",
+    "####..GG.GG..###",
+    "###.T.WW.###..U#",
+    "##..GG...###.G.#",
+    "##.H...^..Q...##",
+    "##..GG.....GG.##",
+    "###...####...###",
+    "##..G..#?C..G.##",
+    "##..E.......G.##",
+    "################"
+  ],
+  "events": {
+    "8,1": {
+      "type": "boss",
+      "bossId": "akan_wisp",
+      "hasSunrise": true,
+      "title": "阿寒岳（雌阿寒岳） 山頂（標高1499m）",
+      "preText": "雌阿寒岳の青い火口から『硫黄の精・アカンウィスプ』が浮かび上がった！",
+      "postText": "『アカンウィスプ』を撃破！道東・阿寒の澄んだ風音が蘇った！"
+    },
+    "3,5": {
+      "type": "hut",
+      "title": "オンネトー湯の滝 小屋",
+      "text": "オンネトー湯の滝 小屋で全回復＆セーブ！売店とクラフト台も使えるよ。"
+    },
+    "10,5": {
+      "type": "quest",
+      "questId": "q_akan",
+      "discoveryId": "akan_onneto",
+      "title": "特殊クエスト：青沼と赤沼の火口調査",
+      "text": "エメラルド色の青沼と赤茶色の赤沼、2つの火口湖を記録した！（120G＆黒曜石獲得＆絆UP）",
+      "rewardGold": 120,
+      "rewardMat": "mat_obsidian"
+    },
+    "4,3": {
+      "type": "forage",
+      "itemId": "kokemomo",
+      "matId": "mat_spring",
+      "title": "五色沼オンネトーの展望",
+      "text": "光の角度で色が変わる神秘の湖オンネトーと雌阿寒岳を望んだ！（発見手帳に登録）",
+      "discoveryId": "akan_onneto"
+    },
+    "9,8": {
+      "type": "secret_chest",
+      "itemId": "warm_honey",
+      "matId": "mat_feather",
+      "title": "阿寒岳（雌阿寒岳）の秘密の巣",
+      "text": "ハイマツの隠し通路から秘密の巣を発見！『あたたかハチミツ』と『光る羽』を手に入れた！"
+    },
+    "4,9": {
+      "type": "exit_world",
+      "title": "下山して日本列島マップへ",
+      "text": "日本列島マップへ戻ります。"
+    },
+    "14,3": {
+      "type": "updraft",
+      "target": {
+        "x": 8,
+        "y": 2
+      },
+      "title": "阿寒岳（雌阿寒岳）の上昇気流",
+      "text": "オンネトーの湖面から吹く爽やかな上昇気流に乗って阿寒の原生林を見渡した！"
+    }
+  }
+}

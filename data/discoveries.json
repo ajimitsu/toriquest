@@ -1,0 +1,186 @@
+{
+  "entries": [
+    {
+      "id": "maru_jizo",
+      "mountain": "円山",
+      "name": "八十八ヶ所コース・お地蔵様と大師堂",
+      "desc": "登山口（32.4m）から続く石段とお地蔵様。歴史ある円山の象徴。",
+      "category": "ground"
+    },
+    {
+      "id": "maru_stream",
+      "mountain": "円山",
+      "name": "動物園コースの清流と水浴び場",
+      "desc": "森の奥を流れる澄んだ沢。野鳥たちが羽を休める憩いの水辺。",
+      "category": "ground"
+    },
+    {
+      "id": "maru_sky",
+      "mountain": "円山",
+      "name": "円山の大空パノラマ（滑空320m到達）",
+      "desc": "上昇気流で原始林の上へ！札幌市街と遠くの羊蹄山まで見渡せた！",
+      "category": "sky"
+    },
+    {
+      "id": "maru_summit",
+      "mountain": "円山",
+      "name": "円山山頂（標高225m）の展望",
+      "desc": "巣立ちの試練を越えた先にある、札幌の街を一望する思い出の頂。",
+      "category": "ground"
+    },
+    {
+      "id": "yotei_spring",
+      "mountain": "羊蹄山",
+      "name": "羊蹄山麓の冷たい湧水",
+      "desc": "雪解け水が長い年月をかけて湧き出る名水スポット。",
+      "category": "ground"
+    },
+    {
+      "id": "yotei_hut",
+      "mountain": "羊蹄山",
+      "name": "九合目・羊蹄山避難小屋",
+      "desc": "木造2階建ての頼もしい避難小屋。ここから先は森林限界の高山帯。",
+      "category": "ground"
+    },
+    {
+      "id": "yotei_flower",
+      "mountain": "羊蹄山",
+      "name": "高山植物のお花畑（イワブクロ）",
+      "desc": "厳しい風雪に耐えて可憐に咲く蝦夷富士の高山植物。",
+      "category": "ground"
+    },
+    {
+      "id": "yotei_sky",
+      "mountain": "羊蹄山",
+      "name": "蝦夷富士・雲海上の大滑空（1,950m到達）",
+      "desc": "独立峰の巨大な上昇気流に乗り、雲海の上を自由に舞った！",
+      "category": "sky"
+    },
+    {
+      "id": "yotei_pika",
+      "mountain": "羊蹄山",
+      "name": "北山（1,843m）エゾナキウサギの岩場",
+      "desc": "ガレ場から「ピィッ！」と響く氷河期の生き残り・ナキウサギの声。",
+      "category": "ground"
+    },
+    {
+      "id": "yotei_crater",
+      "mountain": "羊蹄山",
+      "name": "南東の火口壁・お鉢めぐり",
+      "desc": "父釜・母釜を囲む迫力の火口壁。強風に注意しながら歩く名所。",
+      "category": "ground"
+    },
+    {
+      "id": "akan_onneto",
+      "mountain": "阿寒岳",
+      "name": "五色沼オンネトー",
+      "desc": "光の加減で色が変わる神秘の湖と雌阿寒岳の展望。",
+      "category": "ground"
+    },
+    {
+      "id": "shari_waterfall",
+      "mountain": "斜里岳",
+      "name": "羽衣の滝と沢登り",
+      "desc": "清流と滝が連なるオホーツクの名峰ルート。",
+      "category": "ground"
+    },
+    {
+      "id": "daisetsu_fumarole",
+      "mountain": "大雪山",
+      "name": "姿見の池と旭岳噴気孔",
+      "desc": "北海道最高峰の迫力ある噴気孔と高山植物の池。",
+      "category": "ground"
+    },
+    {
+      "id": "tokachi_crater",
+      "mountain": "十勝岳",
+      "name": "グラウンド火口の噴煙",
+      "desc": "活火山ならではの赤い火山礫と白い噴煙。",
+      "category": "ground"
+    },
+    {
+      "id": "tomuraushi_pika",
+      "mountain": "トムラウシ山",
+      "name": "ロックガーデンの岩場",
+      "desc": "エゾナキウサギが棲む巨岩地帯の秘境。",
+      "category": "ground"
+    },
+    {
+      "id": "poroshiri_river",
+      "mountain": "幌尻岳",
+      "name": "額平川の渡渉とカール",
+      "desc": "飛行モードで越える日高の激流と七つ沼カール。",
+      "category": "ground"
+    },
+    {
+      "id": "rausu_okhotsk",
+      "mountain": "羅臼岳",
+      "name": "羅臼平とオホーツク海",
+      "desc": "知床半島の尾根から青いオホーツク海を一望。",
+      "category": "ground"
+    },
+    {
+      "id": "rishiri_sea_vista",
+      "mountain": "利尻山",
+      "name": "360度海に浮かぶ利尻富士",
+      "desc": "最北の独立峰から見渡す日本海と礼文島の大パノラマ。",
+      "category": "ground"
+    },
+    {
+      "id": "akan_sky",
+      "mountain": "阿寒岳",
+      "category": "sky",
+      "name": "【空】雌阿寒岳とオンネトー全景",
+      "desc": "上空から火山シルエットとエメラルドの湖面を一望した！"
+    },
+    {
+      "id": "shari_sky",
+      "mountain": "斜里岳",
+      "category": "sky",
+      "name": "【空】羽衣の滝とオホーツク海",
+      "desc": "段々の滝を越え、遠くのオホーツク海まで見渡した！"
+    },
+    {
+      "id": "daisetsu_sky",
+      "mountain": "大雪山",
+      "category": "sky",
+      "name": "【空】神々の遊ぶ庭・高山パノラマ",
+      "desc": "お花畑と旭岳の噴気孔を空から丸ごと眺めた！"
+    },
+    {
+      "id": "tokachi_sky",
+      "mountain": "十勝岳",
+      "category": "sky",
+      "name": "【空】火山熱気流と富良野盆地",
+      "desc": "赤い火口から湧く熱気流に乗って十勝連峰を一望した！"
+    },
+    {
+      "id": "tomuraushi_sky",
+      "mountain": "トムラウシ山",
+      "category": "sky",
+      "name": "【空】霧海を越える大縦走路",
+      "desc": "白い霧海の上へ抜け出し、北海道中央の稜線を望んだ！"
+    },
+    {
+      "id": "poroshiri_sky",
+      "mountain": "幌尻岳",
+      "category": "sky",
+      "name": "【空】七つ沼カールと日高の山並み",
+      "desc": "氷河が削ったおわん形のカールと青い湖群を空から発見！"
+    },
+    {
+      "id": "rausu_sky",
+      "mountain": "羅臼岳",
+      "category": "sky",
+      "name": "【空】知床半島と国後島の大展望",
+      "desc": "海風に乗って知床連山とオホーツク海を見渡した！"
+    },
+    {
+      "id": "rishiri_sky",
+      "mountain": "利尻山",
+      "category": "sky",
+      "name": "【空】360度日本海・海上大滑空",
+      "desc": "青い海に浮かぶ利尻島と礼文島を空から一望した！"
+    }
+  ]
+}

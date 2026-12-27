@@ -1,0 +1,565 @@
+{
+  "urushi_slime": {
+    "id": "urushi_slime",
+    "name": "うるしスライム",
+    "shape": "slime",
+    "color": "#cc3b2a",
+    "hp": 20,
+    "atk": 8,
+    "def": 4,
+    "spd": 6,
+    "exp": 9,
+    "gold": 8,
+    "weak": [
+      "water"
+    ],
+    "resist": [
+      "sound"
+    ],
+    "dropMat": "mat_resin",
+    "ailment": {
+      "type": "rash",
+      "chance": 0.3,
+      "msg": "ツタウルシの樹液をとばした！"
+    },
+    "canCallAlly": false
+  },
+  "haetori_bug": {
+    "id": "haetori_bug",
+    "name": "はえトリムシ",
+    "shape": "bug",
+    "color": "#5cb85c",
+    "hp": 15,
+    "atk": 7,
+    "def": 3,
+    "spd": 9,
+    "exp": 7,
+    "gold": 6,
+    "weak": [
+      "wind"
+    ],
+    "resist": [],
+    "dropMat": "mat_feather",
+    "ailment": null,
+    "canCallAlly": false
+  },
+  "mimizu_worm": {
+    "id": "mimizu_worm",
+    "name": "みみずワーム",
+    "shape": "worm",
+    "color": "#d67a8a",
+    "hp": 18,
+    "atk": 6,
+    "def": 4,
+    "spd": 5,
+    "exp": 8,
+    "gold": 6,
+    "weak": [
+      "water",
+      "physical"
+    ],
+    "resist": [
+      "sound"
+    ],
+    "dropMat": "mat_spring",
+    "ailment": null,
+    "canCallAlly": false
+  },
+  "shimahebi_baby": {
+    "id": "shimahebi_baby",
+    "name": "シマヘビ・ベビー",
+    "shape": "snake",
+    "color": "#7d8c45",
+    "hp": 28,
+    "atk": 12,
+    "def": 6,
+    "spd": 10,
+    "exp": 15,
+    "gold": 12,
+    "weak": [
+      "water",
+      "sound"
+    ],
+    "resist": [],
+    "dropMat": "mat_obsidian",
+    "ailment": null,
+    "canCallAlly": false
+  },
+  "crow_scout": {
+    "id": "crow_scout",
+    "name": "ハシブトガラスの斥候",
+    "shape": "bird",
+    "color": "#262a33",
+    "hp": 34,
+    "atk": 14,
+    "def": 7,
+    "spd": 12,
+    "exp": 19,
+    "gold": 16,
+    "weak": [
+      "sound",
+      "wind"
+    ],
+    "resist": [
+      "physical"
+    ],
+    "dropMat": "mat_feather",
+    "ailment": null,
+    "canCallAlly": true,
+    "callPool": "crow_scout"
+  },
+  "maruyama_aodaisho": {
+    "id": "maruyama_aodaisho",
+    "name": "円山のアオダイショウ",
+    "shape": "boss_snake",
+    "color": "#4f6d3a",
+    "hp": 115,
+    "atk": 18,
+    "def": 9,
+    "spd": 11,
+    "exp": 75,
+    "gold": 70,
+    "isBoss": true,
+    "weak": [
+      "water",
+      "sound"
+    ],
+    "resist": [
+      "wind"
+    ],
+    "dropMat": "mat_obsidian",
+    "telegraph": {
+      "name": "大蛇のしめつけ突進",
+      "mult": 1.85,
+      "warn": "とぐろを巻いて力を溜めている！次ターン強烈な一撃が来る！"
+    },
+    "ailment": {
+      "type": "paralyze",
+      "chance": 0.25,
+      "msg": "鋭い眼光でにらみつけた！"
+    },
+    "canCallAlly": false
+  },
+  "ezo_abu": {
+    "id": "ezo_abu",
+    "name": "エゾアブの群れ",
+    "shape": "bug",
+    "color": "#c9a227",
+    "hp": 40,
+    "atk": 17,
+    "def": 8,
+    "spd": 16,
+    "exp": 28,
+    "gold": 22,
+    "weak": [
+      "wind"
+    ],
+    "resist": [
+      "water"
+    ],
+    "dropMat": "mat_resin",
+    "ailment": {
+      "type": "paralyze",
+      "chance": 0.2,
+      "msg": "しびれる羽音で襲いかかった！"
+    },
+    "canCallAlly": true,
+    "callPool": "ezo_abu"
+  },
+  "torikabuto_mage": {
+    "id": "torikabuto_mage",
+    "name": "トリカブトメイジ",
+    "shape": "plant",
+    "color": "#5d3fd3",
+    "hp": 48,
+    "atk": 20,
+    "def": 10,
+    "spd": 12,
+    "exp": 36,
+    "gold": 30,
+    "weak": [
+      "wind",
+      "water"
+    ],
+    "resist": [
+      "ice"
+    ],
+    "dropMat": "mat_spring",
+    "ailment": {
+      "type": "poison",
+      "chance": 0.4,
+      "msg": "紫のどく花粉をふりまいた！"
+    },
+    "canCallAlly": false
+  },
+  "haimatsu_golem": {
+    "id": "haimatsu_golem",
+    "name": "ハイマツゴーレム",
+    "shape": "golem",
+    "color": "#2b6e3f",
+    "hp": 74,
+    "atk": 24,
+    "def": 16,
+    "spd": 8,
+    "exp": 48,
+    "gold": 38,
+    "weak": [
+      "water",
+      "sound"
+    ],
+    "resist": [
+      "wind",
+      "physical"
+    ],
+    "dropMat": "mat_resin",
+    "ailment": null,
+    "canCallAlly": false
+  },
+  "benitengutake": {
+    "id": "benitengutake",
+    "name": "ベニテングタケ魔道士",
+    "shape": "mushroom",
+    "color": "#d92b2b",
+    "hp": 54,
+    "atk": 21,
+    "def": 11,
+    "spd": 13,
+    "exp": 42,
+    "gold": 35,
+    "weak": [
+      "wind"
+    ],
+    "resist": [
+      "sound"
+    ],
+    "dropMat": "mat_feather",
+    "ailment": {
+      "type": "confuse",
+      "chance": 0.35,
+      "msg": "あやしい胞子をまき散らした！"
+    },
+    "canCallAlly": false
+  },
+  "ezo_okojo": {
+    "id": "ezo_okojo",
+    "name": "エゾオコジョ・ハンター",
+    "shape": "beast",
+    "color": "#f0ece1",
+    "hp": 62,
+    "atk": 27,
+    "def": 12,
+    "spd": 19,
+    "exp": 52,
+    "gold": 44,
+    "weak": [
+      "sound",
+      "water"
+    ],
+    "resist": [
+      "ice"
+    ],
+    "dropMat": "mat_obsidian",
+    "ailment": {
+      "type": "cold",
+      "chance": 0.25,
+      "msg": "凍てつく風をまとって斬りつけた！"
+    },
+    "canCallAlly": false
+  },
+  "yotei_eagle_king": {
+    "id": "yotei_eagle_king",
+    "name": "蝦夷富士のヌシ・オジロワシ",
+    "shape": "boss_eagle",
+    "color": "#5c422c",
+    "hp": 290,
+    "atk": 35,
+    "def": 16,
+    "spd": 17,
+    "exp": 250,
+    "gold": 280,
+    "isBoss": true,
+    "weak": [
+      "sound",
+      "water"
+    ],
+    "resist": [
+      "wind"
+    ],
+    "dropMat": "mat_obsidian",
+    "telegraph": {
+      "name": "火口壁の大暴風",
+      "mult": 1.65,
+      "all": true,
+      "warn": "巨大な翼を広げて上昇気流を集めている！次ターン全体大暴風が来る！"
+    },
+    "ailment": {
+      "type": "cold",
+      "chance": 0.3,
+      "msg": "火口壁の凍える突風を浴びせた！"
+    },
+    "canCallAlly": false
+  },
+  "akan_wisp": {
+    "id": "akan_wisp",
+    "name": "硫黄の精・アカンウィスプ",
+    "shape": "slime",
+    "color": "#38bdf8",
+    "hp": 260,
+    "atk": 32,
+    "def": 14,
+    "spd": 16,
+    "exp": 220,
+    "gold": 240,
+    "isBoss": true,
+    "weak": [
+      "wind",
+      "sound"
+    ],
+    "resist": [
+      "water"
+    ],
+    "dropMat": "mat_spring",
+    "telegraph": {
+      "name": "青い噴気バースト",
+      "mult": 1.6,
+      "all": true,
+      "warn": "青い硫黄の霧を渦巻かせている！次ターン全体噴気が来る！"
+    },
+    "ailment": {
+      "type": "poison",
+      "chance": 0.25,
+      "msg": "硫黄の煙を浴びせた！"
+    },
+    "canCallAlly": false
+  },
+  "shari_otter": {
+    "id": "shari_otter",
+    "name": "清流の守り手・シャリカワウソ霊",
+    "shape": "beast",
+    "color": "#0284c7",
+    "hp": 300,
+    "atk": 36,
+    "def": 16,
+    "spd": 19,
+    "exp": 270,
+    "gold": 290,
+    "isBoss": true,
+    "weak": [
+      "wind",
+      "sound"
+    ],
+    "resist": [
+      "water"
+    ],
+    "dropMat": "mat_spring",
+    "telegraph": {
+      "name": "七重の滝しぶき",
+      "mult": 1.65,
+      "all": true,
+      "warn": "滝壺へ潜り込んだ！次ターン大水柱が襲ってくる！"
+    },
+    "ailment": {
+      "type": "cold",
+      "chance": 0.25,
+      "msg": "冷たい滝しぶきを飛ばした！"
+    },
+    "canCallAlly": false
+  },
+  "daisetsu_bear_shadow": {
+    "id": "daisetsu_bear_shadow",
+    "name": "大雪のヌシ・カムイ影熊",
+    "shape": "golem",
+    "color": "#3f2a1d",
+    "hp": 340,
+    "atk": 40,
+    "def": 18,
+    "spd": 15,
+    "exp": 320,
+    "gold": 340,
+    "isBoss": true,
+    "weak": [
+      "sound",
+      "wind"
+    ],
+    "resist": [
+      "physical"
+    ],
+    "dropMat": "mat_obsidian",
+    "telegraph": {
+      "name": "旭岳の轟き爪撃",
+      "mult": 1.8,
+      "all": false,
+      "warn": "立ち上がって咆哮した！次ターン強烈な一撃が来る！"
+    },
+    "ailment": {
+      "type": "paralyze",
+      "chance": 0.2,
+      "msg": "地響きで足がすくんだ！"
+    },
+    "canCallAlly": false
+  },
+  "tokachi_magma_king": {
+    "id": "tokachi_magma_king",
+    "name": "噴煙の主・マグマスライム王",
+    "shape": "slime",
+    "color": "#ea580c",
+    "hp": 350,
+    "atk": 41,
+    "def": 19,
+    "spd": 14,
+    "exp": 340,
+    "gold": 360,
+    "isBoss": true,
+    "weak": [
+      "water",
+      "ice"
+    ],
+    "resist": [
+      "wind"
+    ],
+    "dropMat": "mat_obsidian",
+    "telegraph": {
+      "name": "火山弾の雨",
+      "mult": 1.65,
+      "all": true,
+      "warn": "体を真っ赤に膨らませている！次ターン全体に火山弾が降る！"
+    },
+    "ailment": {
+      "type": "rash",
+      "chance": 0.25,
+      "msg": "熱い火山灰をまき散らした！"
+    },
+    "canCallAlly": false
+  },
+  "tomuraushi_golem": {
+    "id": "tomuraushi_golem",
+    "name": "霧の番人・トムラウシ巨岩像",
+    "shape": "golem",
+    "color": "#475569",
+    "hp": 370,
+    "atk": 42,
+    "def": 22,
+    "spd": 12,
+    "exp": 360,
+    "gold": 380,
+    "isBoss": true,
+    "weak": [
+      "water",
+      "sound"
+    ],
+    "resist": [
+      "physical",
+      "wind"
+    ],
+    "dropMat": "mat_obsidian",
+    "telegraph": {
+      "name": "ロックガーデン崩落",
+      "mult": 1.75,
+      "all": true,
+      "warn": "岩の腕を高く振り上げた！次ターン全体落石攻撃が来る！"
+    },
+    "ailment": null,
+    "canCallAlly": false
+  },
+  "poroshiri_river_lord": {
+    "id": "poroshiri_river_lord",
+    "name": "日高の激流ヌシ・幌尻水龍",
+    "shape": "boss_snake",
+    "color": "#0369a1",
+    "hp": 390,
+    "atk": 44,
+    "def": 19,
+    "spd": 18,
+    "exp": 400,
+    "gold": 420,
+    "isBoss": true,
+    "weak": [
+      "wind",
+      "sound"
+    ],
+    "resist": [
+      "water",
+      "ice"
+    ],
+    "dropMat": "mat_spring",
+    "telegraph": {
+      "name": "額平川の大鉄砲水",
+      "mult": 1.7,
+      "all": true,
+      "warn": "激流を巻き上げている！次ターン全体水流攻撃が来る！"
+    },
+    "ailment": {
+      "type": "cold",
+      "chance": 0.3,
+      "msg": "氷のような沢水を浴びせた！"
+    },
+    "canCallAlly": false
+  },
+  "rausu_owl_elder": {
+    "id": "rausu_owl_elder",
+    "name": "知床の覇者・シマフクロウ長老",
+    "shape": "boss_eagle",
+    "color": "#78350f",
+    "hp": 410,
+    "atk": 45,
+    "def": 20,
+    "spd": 20,
+    "exp": 430,
+    "gold": 450,
+    "isBoss": true,
+    "weak": [
+      "wind",
+      "water"
+    ],
+    "resist": [
+      "sound"
+    ],
+    "dropMat": "mat_feather",
+    "telegraph": {
+      "name": "オホーツクの静寂羽ばたき",
+      "mult": 1.7,
+      "all": true,
+      "warn": "無音のまま大翼を広げた！次ターン全体衝撃波が来る！"
+    },
+    "ailment": {
+      "type": "confuse",
+      "chance": 0.25,
+      "msg": "深い森の眼光で見すえた！"
+    },
+    "canCallAlly": false
+  },
+  "rishiri_sea_eagle": {
+    "id": "rishiri_sea_eagle",
+    "name": "北の風王・利尻オオワシ",
+    "shape": "boss_eagle",
+    "color": "#1e293b",
+    "hp": 480,
+    "atk": 49,
+    "def": 22,
+    "spd": 22,
+    "exp": 550,
+    "gold": 600,
+    "isBoss": true,
+    "weak": [
+      "sound",
+      "water"
+    ],
+    "resist": [
+      "wind",
+      "ice"
+    ],
+    "dropMat": "mat_feather",
+    "telegraph": {
+      "name": "宗谷海峡・北風大旋風",
+      "mult": 1.8,
+      "all": true,
+      "warn": "黄金のくちばしを天へ向けた！次ターン北の風王の全体大旋風が来る！"
+    },
+    "ailment": {
+      "type": "cold",
+      "chance": 0.3,
+      "msg": "凍てつく北の海風を叩きつけた！"
+    },
+    "canCallAlly": false
+  }
+}

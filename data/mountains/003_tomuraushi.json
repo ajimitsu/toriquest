@@ -1,0 +1,96 @@
+{
+  "id": "tomuraushi",
+  "number": 6,
+  "isHyakumeizan": true,
+  "name": "トムラウシ山",
+  "subtitle": "日本百名山 No.6・標高2141m（北海道・十勝）",
+  "elevation_m": 2141,
+  "region": "北海道・十勝",
+  "recommendedLevel": 11,
+  "terrain": "fog_ridge",
+  "terrainLabel": "霧のロックガーデン（音技必中）",
+  "environment": [
+    "alpine",
+    "fog",
+    "cold"
+  ],
+  "defaultWeather": "fog",
+  "encounters": [
+    "haimatsu_golem",
+    "ezo_okojo",
+    "benitengutake"
+  ],
+  "bossId": "tomuraushi_golem",
+  "width": 16,
+  "height": 11,
+  "start": {
+    "x": 2,
+    "y": 9
+  },
+  "grid": [
+    "################",
+    "######..B..#####",
+    "####..GG.GG..###",
+    "###.T.WW.###..U#",
+    "##..GG...###.G.#",
+    "##.H...^..Q...##",
+    "##..GG.....GG.##",
+    "###...####...###",
+    "##..G..#?C..G.##",
+    "##..E.......G.##",
+    "################"
+  ],
+  "events": {
+    "8,1": {
+      "type": "boss",
+      "bossId": "tomuraushi_golem",
+      "hasSunrise": true,
+      "title": "トムラウシ山 山頂（標高2141m）",
+      "preText": "霧の向こうから『霧の番人・トムラウシ巨岩像』が立ちはだかった！",
+      "postText": "『トムラウシ巨岩像』を撃破！トムラウシ山の静かな風音が蘇った！"
+    },
+    "3,5": {
+      "type": "hut",
+      "title": "南沼キャンプ避難所",
+      "text": "南沼キャンプ避難所で全回復＆セーブ！売店とクラフト台も使えるよ。"
+    },
+    "10,5": {
+      "type": "quest",
+      "questId": "q_tomuraushi",
+      "discoveryId": "tomuraushi_pika",
+      "title": "特殊クエスト：トムラウシ公園の霧晴らし",
+      "text": "深い霧の奥に響く鳴き声をたよりに道標を見つけた！（120G＆黒曜石獲得＆絆UP）",
+      "rewardGold": 120,
+      "rewardMat": "mat_obsidian"
+    },
+    "4,3": {
+      "type": "forage",
+      "itemId": "kokemomo",
+      "matId": "mat_spring",
+      "title": "ロックガーデンの岩場",
+      "text": "積み重なる巨岩の隙間からエゾナキウサギが顔を出した！（発見手帳に登録）",
+      "discoveryId": "tomuraushi_pika"
+    },
+    "9,8": {
+      "type": "secret_chest",
+      "itemId": "warm_honey",
+      "matId": "mat_feather",
+      "title": "トムラウシ山の秘密の巣",
+      "text": "ハイマツの隠し通路から秘密の巣を発見！『あたたかハチミツ』と『光る羽』を手に入れた！"
+    },
+    "4,9": {
+      "type": "exit_world",
+      "title": "下山して日本列島マップへ",
+      "text": "日本列島マップへ戻ります。"
+    },
+    "14,3": {
+      "type": "updraft",
+      "target": {
+        "x": 8,
+        "y": 2
+      },
+      "title": "トムラウシ山の上昇気流",
+      "text": "ロックガーデンから吹き上がる気流に乗って雲海の上へ飛び出した！"
+    }
+  }
+}

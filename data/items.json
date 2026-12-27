@@ -1,0 +1,215 @@
+{
+  "consumables": [
+    {
+      "id": "yakuso",
+      "name": "やくそう",
+      "price": 12,
+      "effect": "heal_hp",
+      "power": 35,
+      "desc": "味方1羽のHPを35回復。"
+    },
+    {
+      "id": "dokukeshi",
+      "name": "どくけしそう",
+      "price": 15,
+      "effect": "cure_status",
+      "status": [
+        "poison",
+        "rash"
+      ],
+      "desc": "どく・かぶれを治す。"
+    },
+    {
+      "id": "mangetsuso",
+      "name": "まんげつそう",
+      "price": 20,
+      "effect": "cure_status",
+      "status": [
+        "paralyze",
+        "confuse"
+      ],
+      "desc": "まひ・こんらんを治す。"
+    },
+    {
+      "id": "kokemomo",
+      "name": "こけももジュース",
+      "price": 35,
+      "effect": "heal_mp",
+      "power": 20,
+      "desc": "羊蹄山名物。味方1羽のMPを20回復。"
+    },
+    {
+      "id": "warm_honey",
+      "name": "あたたかハチミツ",
+      "price": 28,
+      "effect": "cure_cold_heal",
+      "power": 40,
+      "desc": "こごえを治しHPを40回復。"
+    }
+  ],
+  "weapons": [
+    {
+      "id": "twig_beak",
+      "name": "小枝のくちばし",
+      "price": 30,
+      "atk": 5,
+      "desc": "初心者向けの丈夫な小枝。"
+    },
+    {
+      "id": "obsidian_claw",
+      "name": "黒曜石のツメ",
+      "price": 85,
+      "atk": 10,
+      "desc": "北海道産の黒曜石を磨いた鋭いツメ。"
+    },
+    {
+      "id": "haimatsu_spear",
+      "name": "ハイマツの槍",
+      "price": 160,
+      "atk": 16,
+      "desc": "高山帯の硬いハイマツで作った武器。"
+    }
+  ],
+  "armors": [
+    {
+      "id": "down_vest",
+      "name": "綿毛のベスト",
+      "price": 35,
+      "def": 5,
+      "resist": [],
+      "desc": "軽くて暖かい綿毛の防具。"
+    },
+    {
+      "id": "wind_cape",
+      "name": "防風ケープ",
+      "price": 110,
+      "def": 9,
+      "resist": [
+        "high_wind",
+        "fog"
+      ],
+      "desc": "強風・濃霧デバフを防ぐ羊蹄山必須の名品！"
+    },
+    {
+      "id": "winter_mantle",
+      "name": "冬羽マント",
+      "price": 175,
+      "def": 13,
+      "resist": [
+        "cold",
+        "high_wind"
+      ],
+      "desc": "極寒と強風をしのぐ最高級の羽衣。"
+    }
+  ],
+  "accessories": [
+    {
+      "id": "grape_ring",
+      "name": "ヤマブドウの足環",
+      "price": 45,
+      "spd": 4,
+      "resistStatus": [],
+      "desc": "素早さが4上がる。"
+    },
+    {
+      "id": "ancient_badge",
+      "name": "原始林の羽毛バッジ",
+      "price": 0,
+      "def": 4,
+      "mag": 4,
+      "resistStatus": [
+        "poison",
+        "rash"
+      ],
+      "desc": "円山の隠し巣で見つかる秘宝。どく・かぶれ耐性。"
+    },
+    {
+      "id": "yotei_bell",
+      "name": "羊蹄山の鈴",
+      "price": 130,
+      "mag": 6,
+      "spd": 4,
+      "resistStatus": [
+        "confuse",
+        "cold"
+      ],
+      "desc": "魔力+6、素早さ+4。こごえ・こんらんに強い。"
+    },
+    {
+      "id": "ezo_feather_crown",
+      "name": "蝦夷富士の羽飾り",
+      "price": 0,
+      "atk": 5,
+      "def": 5,
+      "spd": 5,
+      "resistStatus": [
+        "cold",
+        "paralyze"
+      ],
+      "desc": "羊蹄山の秘密の巣の秘宝。全能力が大きく上がる！"
+    }
+  ],
+  "materials": {
+    "mat_resin": {
+      "name": "ハイマツの樹脂",
+      "desc": "防風装備のクラフトに使う香り高い樹脂。"
+    },
+    "mat_feather": {
+      "name": "エゾマツの綿毛",
+      "desc": "暖かい羽衣や回復薬の素材。"
+    },
+    "mat_obsidian": {
+      "name": "黒曜石のかけら",
+      "desc": "鋭いツメ武器のクラフト素材。"
+    },
+    "mat_spring": {
+      "name": "湧水のしずく",
+      "desc": "京極の清らかな水。ジュースや薬に使う。"
+    }
+  },
+  "recipes": [
+    {
+      "id": "craft_yakuso",
+      "resultId": "yakuso",
+      "resultType": "consumable",
+      "name": "やくそう x2",
+      "qty": 2,
+      "cost": {
+        "mat_feather": 1,
+        "mat_spring": 1
+      }
+    },
+    {
+      "id": "craft_kokemomo",
+      "resultId": "kokemomo",
+      "resultType": "consumable",
+      "name": "こけももジュース",
+      "qty": 1,
+      "cost": {
+        "mat_spring": 2
+      }
+    },
+    {
+      "id": "craft_obsidian",
+      "resultId": "obsidian_claw",
+      "resultType": "gear",
+      "name": "黒曜石のツメ（武器）",
+      "qty": 1,
+      "cost": {
+        "mat_obsidian": 2,
+        "mat_resin": 1
+      }
+    },
+    {
+      "id": "craft_wind_cape",
+      "resultId": "wind_cape",
+      "resultType": "gear",
+      "name": "防風ケープ（防具）",
+      "qty": 1,
+      "cost": {
+        "mat_resin": 2,
+        "mat_feather": 2
+      }
+    }
+  ]
+}

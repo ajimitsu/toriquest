@@ -1,0 +1,126 @@
+{
+  "playableNodes": [
+    {
+      "id": "maruyama",
+      "label": "円山(225m)",
+      "chapter": 0,
+      "isHyakumeizan": false,
+      "x": 388,
+      "y": 146,
+      "locked": false,
+      "cleared": false
+    },
+    {
+      "id": "yoteizan",
+      "label": "羊蹄山(1898m)",
+      "chapter": 1,
+      "isHyakumeizan": true,
+      "x": 352,
+      "y": 168,
+      "locked": true,
+      "cleared": false
+    },
+    {
+      "id": "akandake",
+      "label": "阿寒岳(1499m)",
+      "chapter": 1,
+      "isHyakumeizan": true,
+      "x": 510,
+      "y": 136,
+      "locked": true,
+      "cleared": false
+    },
+    {
+      "id": "sharidake",
+      "label": "斜里岳(1547m)",
+      "chapter": 1,
+      "isHyakumeizan": true,
+      "x": 546,
+      "y": 116,
+      "locked": true,
+      "cleared": false
+    },
+    {
+      "id": "daisetsuzan",
+      "label": "大雪山(2291m)",
+      "chapter": 1,
+      "isHyakumeizan": true,
+      "x": 452,
+      "y": 112,
+      "locked": true,
+      "cleared": false
+    },
+    {
+      "id": "tokachidake",
+      "label": "十勝岳(2077m)",
+      "chapter": 1,
+      "isHyakumeizan": true,
+      "x": 442,
+      "y": 142,
+      "locked": true,
+      "cleared": false
+    },
+    {
+      "id": "tomuraushi",
+      "label": "トムラウシ(2141m)",
+      "chapter": 1,
+      "isHyakumeizan": true,
+      "x": 476,
+      "y": 128,
+      "locked": true,
+      "cleared": false
+    },
+    {
+      "id": "poroshiri",
+      "label": "幌尻岳(2052m)",
+      "chapter": 1,
+      "isHyakumeizan": true,
+      "x": 446,
+      "y": 182,
+      "locked": true,
+      "cleared": false
+    },
+    {
+      "id": "rausudake",
+      "label": "羅臼岳(1661m)",
+      "chapter": 1,
+      "isHyakumeizan": true,
+      "x": 566,
+      "y": 92,
+      "locked": true,
+      "cleared": false
+    },
+    {
+      "id": "rishirizan",
+      "label": "利尻山(1721m)",
+      "chapter": 1,
+      "isHyakumeizan": true,
+      "x": 392,
+      "y": 54,
+      "locked": true,
+      "cleared": false
+    }
+  ],
+  "futureRegions": [
+    {
+      "label": "第2章: 東北14座(予定)",
+      "x": 334,
+      "y": 250
+    },
+    {
+      "label": "第4章: 北アルプス16座",
+      "x": 248,
+      "y": 304
+    },
+    {
+      "label": "終章: 富士山(3776m)",
+      "x": 286,
+      "y": 332
+    },
+    {
+      "label": "第7章: 屋久島・宮之浦岳",
+      "x": 118,
+      "y": 388
+    }
+  ]
+}

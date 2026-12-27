@@ -1,0 +1,120 @@
+{
+  "id": "maruyama",
+  "number": 0,
+  "isHyakumeizan": false,
+  "name": "札幌・円山",
+  "subtitle": "序章・第1章：巣立ちまでの日々（百名山外）",
+  "elevation_m": 225,
+  "region": "北海道・札幌",
+  "recommendedLevel": 4,
+  "terrain": "forest",
+  "terrainLabel": "樹林帯（回避+10%）",
+  "environment": [
+    "forest",
+    "lowland"
+  ],
+  "defaultWeather": "clear",
+  "encounters": [
+    "haetori_bug",
+    "mimizu_worm",
+    "urushi_slime",
+    "shimahebi_baby",
+    "crow_scout"
+  ],
+  "nightDex": [
+    "ezofukurou"
+  ],
+  "bossId": "maruyama_aodaisho",
+  "width": 16,
+  "height": 12,
+  "start": {
+    "x": 2,
+    "y": 10
+  },
+  "grid": [
+    "################",
+    "####..B...U.####",
+    "###..GGG..T..###",
+    "##..GG###GG.?C##",
+    "##.G..^#^..G..##",
+    "##.F..###..R..##",
+    "##..GG###GWW..##",
+    "###.G.###.G..###",
+    "##.Q?..#..U...##",
+    "##....###.....##",
+    "##.N.......E..##",
+    "################"
+  ],
+  "events": {
+    "3,10": {
+      "type": "nest",
+      "title": "母鳥の巣穴（円山公園・原始林入口）",
+      "text": "母鳥『お帰りなさい！口移しで新鮮な虫をあげるね（HP/MP全回復＆セーブ）。集めた素材で装備のクラフトもできるよ！』"
+    },
+    "3,5": {
+      "type": "flock",
+      "title": "ガラ類混群（八十八ヶ所コース・大師堂付近）",
+      "text": "シジュウカラの先輩『ここは八十八ヶ所コース（登山口32.4m）！鳴き声呪文はヘビやカラスの弱点にもなるよ。右側の原生林には隠し通路もあるらしい…』",
+      "rewardSkill": "jijiji_rally",
+      "dexUnlock": [
+        "shijukara",
+        "yamagara",
+        "gojukara"
+      ]
+    },
+    "11,5": {
+      "type": "recruit",
+      "companionId": "kisekirei",
+      "title": "動物園コース裏（標高71.4m）の出会い",
+      "text": "キセキレイ『やあ！動物園コースの沢で虫捕りをしていたんだ。ぼくの水の技「渓流ステップ」はヘビやうるしスライムの弱点だよ！一緒に行こう！』",
+      "dexUnlock": [
+        "kisekirei",
+        "kumagera"
+      ]
+    },
+    "3,8": {
+      "type": "quest",
+      "questId": "maruyama_chick",
+      "title": "特殊クエスト：原始林の迷子ヒナ保護",
+      "text": "迷子のコガラのヒナを安全な巣穴まで送り届けた！お礼に『黒曜石のかけら』と50Gをもらった！（クエスト達成）",
+      "rewardGold": 50,
+      "rewardMat": "mat_obsidian"
+    },
+    "13,3": {
+      "type": "secret_chest",
+      "itemId": "ancient_badge",
+      "isGear": true,
+      "title": "隠し通路の奥：秘密の巣",
+      "text": "茂みの隠し通路をすり抜けた先に秘密の巣を発見！秘宝『原始林の羽毛バッジ』を手に入れた！"
+    },
+    "10,2": {
+      "type": "forage",
+      "itemId": "dokukeshi",
+      "matId": "mat_feather",
+      "title": "円山原始林の採集ポイント",
+      "text": "「どくけしそう」とクラフト素材『エゾマツの綿毛』を採取した！"
+    },
+    "10,8": {
+      "type": "updraft",
+      "target": {
+        "x": 10,
+        "y": 1
+      },
+      "title": "円山の上昇気流",
+      "text": "温かい上昇気流に乗って山頂付近まで一気に滑空した！"
+    },
+    "6,1": {
+      "type": "boss",
+      "bossId": "maruyama_aodaisho",
+      "hasSunrise": true,
+      "title": "円山山頂（標高225m）",
+      "preText": "札幌市街を一望する円山山頂！その前に『円山のアオダイショウ』が立ちはだかった！（水・音属性が弱点！）",
+      "postText": "アオダイショウを撃退！遠く西の空にそびえる『蝦夷富士・羊蹄山』が見える…いよいよ巣立ちだ！（日本列島マップ＆羊蹄山解放）"
+    },
+    "11,10": {
+      "type": "exit_world",
+      "title": "札幌の空へ飛び立つ",
+      "text": "日本列島オーバーワールドへ移動します。"
+    }
+  }
+}

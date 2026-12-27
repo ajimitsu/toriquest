@@ -1,0 +1,95 @@
+{
+  "id": "daisetsuzan",
+  "number": 5,
+  "isHyakumeizan": true,
+  "name": "大雪山（旭岳）",
+  "subtitle": "日本百名山 No.5・標高2291m（北海道・上川）",
+  "elevation_m": 2291,
+  "region": "北海道・上川",
+  "recommendedLevel": 10,
+  "terrain": "alpine_rock",
+  "terrainLabel": "火山噴気・高山帯（風技威力+25%）",
+  "environment": [
+    "alpine",
+    "cold"
+  ],
+  "defaultWeather": "clear",
+  "encounters": [
+    "ezo_okojo",
+    "haimatsu_golem",
+    "ezo_abu"
+  ],
+  "bossId": "daisetsu_bear_shadow",
+  "width": 16,
+  "height": 11,
+  "start": {
+    "x": 2,
+    "y": 9
+  },
+  "grid": [
+    "################",
+    "######..B..#####",
+    "####..GG.GG..###",
+    "###.T.WW.###..U#",
+    "##..GG...###.G.#",
+    "##.H...^..Q...##",
+    "##..GG.....GG.##",
+    "###...####...###",
+    "##..G..#?C..G.##",
+    "##..E.......G.##",
+    "################"
+  ],
+  "events": {
+    "8,1": {
+      "type": "boss",
+      "bossId": "daisetsu_bear_shadow",
+      "hasSunrise": true,
+      "title": "大雪山（旭岳） 山頂（標高2291m）",
+      "preText": "北海道最高峰・旭岳（2,291m）の噴気の中から『大雪のヌシ・カムイ影熊』が現れた！",
+      "postText": "『大雪のヌシ・カムイ影熊』を撃破！大雪山の風音が解放され、トムラウシ山・幌尻岳・羅臼岳への航路が開いた！"
+    },
+    "3,5": {
+      "type": "hut",
+      "title": "姿見の池 避難小屋",
+      "text": "姿見の池 避難小屋で全回復＆セーブ！売店とクラフト台も使えるよ。"
+    },
+    "10,5": {
+      "type": "quest",
+      "questId": "q_daisetsu",
+      "discoveryId": "daisetsu_fumarole",
+      "title": "特殊クエスト：神々の遊ぶ庭（カムイミンタラ）調査",
+      "text": "大雪山のお花畑に舞う高山蝶とホシガラスの声を記録した！（120G＆黒曜石獲得＆絆UP）",
+      "rewardGold": 120,
+      "rewardMat": "mat_obsidian"
+    },
+    "4,3": {
+      "type": "forage",
+      "itemId": "kokemomo",
+      "matId": "mat_spring",
+      "title": "姿見の池と旭岳噴気孔",
+      "text": "もくもくと立ち昇る噴気孔と姿見の池を観察した！こけももジュースと湧水のしずくを入手！（発見手帳に登録）",
+      "discoveryId": "daisetsu_fumarole"
+    },
+    "9,8": {
+      "type": "secret_chest",
+      "itemId": "warm_honey",
+      "matId": "mat_feather",
+      "title": "大雪山（旭岳）の秘密の巣",
+      "text": "ハイマツの隠し通路から秘密の巣を発見！『あたたかハチミツ』と『光る羽』を手に入れた！"
+    },
+    "4,9": {
+      "type": "exit_world",
+      "title": "下山して日本列島マップへ",
+      "text": "日本列島マップへ戻ります。"
+    },
+    "14,3": {
+      "type": "updraft",
+      "target": {
+        "x": 8,
+        "y": 2
+      },
+      "title": "大雪山（旭岳）の上昇気流",
+      "text": "旭岳の火山熱上昇気流に乗って北海道最高峰の上空へ舞い上がった！"
+    }
+  }
+}

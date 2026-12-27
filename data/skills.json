@@ -1,0 +1,211 @@
+{
+  "skills": {
+    "piitsupi_dodge": {
+      "name": "警戒鳴きピーツピ",
+      "mp": 3,
+      "type": "buff_all",
+      "stat": "spd",
+      "power": 1.25,
+      "element": "sound",
+      "desc": "味方全体の素早さUP。"
+    },
+    "jijiji_rally": {
+      "name": "混群の号令ヂヂヂ",
+      "mp": 4,
+      "type": "buff_all",
+      "stat": "atk",
+      "power": 1.25,
+      "element": "sound",
+      "desc": "味方全体の攻撃力UP。"
+    },
+    "nut_stash_heal": {
+      "name": "隠し木の実",
+      "mp": 3,
+      "type": "heal_one",
+      "power": 32,
+      "element": "none",
+      "desc": "味方1羽のHP回復。"
+    },
+    "pine_gale": {
+      "name": "梢のかまいたち",
+      "mp": 5,
+      "type": "magic_all",
+      "power": 20,
+      "element": "wind",
+      "desc": "敵全体に風属性ダメージ。"
+    },
+    "fuwamoko_heal": {
+      "name": "ふわもこヒール",
+      "mp": 5,
+      "type": "heal_all",
+      "power": 28,
+      "element": "none",
+      "desc": "味方全体のHPを回復。"
+    },
+    "snow_barrier": {
+      "name": "雪だるまバリア",
+      "mp": 6,
+      "type": "env_shield",
+      "turns": 4,
+      "element": "ice",
+      "desc": "4ターン環境デバフ無効＆被ダメ軽減。"
+    },
+    "tail_waggle": {
+      "name": "尾羽フリフリ",
+      "mp": 3,
+      "type": "debuff_one",
+      "stat": "atk",
+      "power": 0.72,
+      "element": "sound",
+      "desc": "敵1体の攻撃力ダウン。"
+    },
+    "stream_step": {
+      "name": "渓流ステップ",
+      "mp": 4,
+      "type": "phys_one",
+      "power": 1.65,
+      "element": "water",
+      "desc": "水属性の素早い連撃。"
+    },
+    "pine_nut_bomb": {
+      "name": "木の実ボム",
+      "mp": 5,
+      "type": "phys_all",
+      "power": 1.35,
+      "element": "wind",
+      "desc": "硬い実で敵全体にダメージ。"
+    },
+    "wind_brace": {
+      "name": "岩陰ダイブ",
+      "mp": 4,
+      "type": "env_shield",
+      "turns": 3,
+      "element": "wind",
+      "desc": "3ターン強風・濃霧を防ぐ。"
+    },
+    "wren_chorus": {
+      "name": "大声さえずり",
+      "mp": 5,
+      "type": "magic_all",
+      "power": 22,
+      "element": "sound",
+      "desc": "森に響く音属性全体攻撃。"
+    },
+    "dive_tackle": {
+      "name": "潜水タックル",
+      "mp": 5,
+      "type": "phys_one",
+      "power": 1.8,
+      "element": "water",
+      "desc": "水しぶきを纏う高威力物理。"
+    },
+    "hover_dive": {
+      "name": "急降下ダイブ",
+      "mp": 6,
+      "type": "phys_one",
+      "power": 2.0,
+      "element": "water",
+      "desc": "ホバリングからの必殺の一撃。"
+    },
+    "ridge_wind": {
+      "name": "稜線ウィンド",
+      "mp": 7,
+      "type": "magic_all",
+      "power": 28,
+      "element": "wind",
+      "desc": "高山の暴風で敵全体に大ダメージ。"
+    },
+    "thunder_prayer": {
+      "name": "雷雲の祈り",
+      "mp": 9,
+      "type": "magic_all",
+      "power": 36,
+      "element": "sound",
+      "desc": "雷鳴を呼び敵全体に特大ダメージ。"
+    },
+    "crest_flare": {
+      "name": "冠羽フレア",
+      "mp": 5,
+      "type": "magic_all",
+      "power": 24,
+      "element": "sound",
+      "desc": "威嚇の波動で敵全体を圧倒。"
+    },
+    "mimic_blast": {
+      "name": "完全ものまね波",
+      "mp": 7,
+      "type": "magic_all",
+      "power": 32,
+      "element": "sound",
+      "desc": "弱点を突く高威力な音波魔法。"
+    },
+    "love_bond": {
+      "name": "ラブバードの絆",
+      "mp": 4,
+      "type": "bond_boost",
+      "power": 45,
+      "element": "none",
+      "desc": "絆ゲージを一気に+45%チャージ！"
+    },
+    "forest_whisper": {
+      "name": "密林のささやき",
+      "mp": 5,
+      "type": "magic_all",
+      "power": 25,
+      "element": "wind",
+      "desc": "密林の風で敵全体を翻弄。"
+    },
+    "air_catch": {
+      "name": "空中キャッチ",
+      "mp": 4,
+      "type": "phys_one",
+      "power": 1.85,
+      "element": "wind",
+      "desc": "虫系に抜群の高速空中攻撃。"
+    }
+  },
+  "combos": [
+    {
+      "id": "flock_dive",
+      "requires": [],
+      "cost": 100,
+      "name": "連携：混群一斉ダイブ",
+      "type": "combo_damage_all",
+      "element": "wind",
+      "power": 2.4
+    },
+    {
+      "id": "stream_splash",
+      "requires": [
+        "kisekirei"
+      ],
+      "cost": 100,
+      "name": "連携：渓流ダブルスプラッシュ",
+      "type": "combo_damage_all",
+      "element": "water",
+      "power": 2.7
+    },
+    {
+      "id": "yotei_snow_guard",
+      "requires": [
+        "shimaenaga"
+      ],
+      "cost": 100,
+      "name": "連携：エナガ団子・雪山の絆",
+      "type": "combo_heal_shield",
+      "element": "ice",
+      "power": 65
+    },
+    {
+      "id": "haimatsu_storm",
+      "requires": [
+        "hoshigarasu"
+      ],
+      "cost": 100,
+      "name": "連携：ハイマツ稜線ストーム",
+      "type": "combo_damage_all",
+      "element": "wind",
+      "power": 3.0
+    }
+  ]
+}

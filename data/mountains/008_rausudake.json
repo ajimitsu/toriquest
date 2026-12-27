@@ -1,0 +1,96 @@
+{
+  "id": "rausudake",
+  "number": 2,
+  "isHyakumeizan": true,
+  "name": "羅臼岳",
+  "subtitle": "日本百名山 No.2・標高1661m（北海道・知床）",
+  "elevation_m": 1661,
+  "region": "北海道・知床",
+  "recommendedLevel": 12,
+  "terrain": "alpine_rock",
+  "terrainLabel": "知床秘境・強風帯（風技威力+25%）",
+  "environment": [
+    "alpine",
+    "high_wind",
+    "cold"
+  ],
+  "defaultWeather": "high_wind",
+  "encounters": [
+    "ezo_okojo",
+    "haimatsu_golem",
+    "benitengutake"
+  ],
+  "bossId": "rausu_owl_elder",
+  "width": 16,
+  "height": 11,
+  "start": {
+    "x": 2,
+    "y": 9
+  },
+  "grid": [
+    "################",
+    "######..B..#####",
+    "####..GG.GG..###",
+    "###.T.WW.###..U#",
+    "##..GG...###.G.#",
+    "##.H...^..Q...##",
+    "##..GG.....GG.##",
+    "###...####...###",
+    "##..G..#?C..G.##",
+    "##..E.......G.##",
+    "################"
+  ],
+  "events": {
+    "8,1": {
+      "type": "boss",
+      "bossId": "rausu_owl_elder",
+      "hasSunrise": true,
+      "title": "羅臼岳 山頂（標高1661m）",
+      "preText": "羅臼岳（1,661m）の大岩の上で『知床の覇者・シマフクロウ長老』が翼を広げた！",
+      "postText": "『シマフクロウ長老』を撃破！知床の風音が解放され、最北の孤島『利尻山』への北風が開通した！"
+    },
+    "3,5": {
+      "type": "hut",
+      "title": "羅臼平 避難テント場",
+      "text": "羅臼平 避難テント場で全回復＆セーブ！売店とクラフト台も使えるよ。"
+    },
+    "10,5": {
+      "type": "quest",
+      "questId": "q_rausu",
+      "discoveryId": "rausu_okhotsk",
+      "title": "特殊クエスト：大沢の雪渓と知床の命",
+      "text": "夏でも残る大沢の雪渓と秘境の森の声を記録した！（120G＆黒曜石獲得＆絆UP）",
+      "rewardGold": 120,
+      "rewardMat": "mat_obsidian"
+    },
+    "4,3": {
+      "type": "forage",
+      "itemId": "kokemomo",
+      "matId": "mat_spring",
+      "title": "羅臼平とオホーツク海展望",
+      "text": "知床半島の尾根越しにオホーツク海と国後島を望んだ！（発見手帳に登録）",
+      "discoveryId": "rausu_okhotsk"
+    },
+    "9,8": {
+      "type": "secret_chest",
+      "itemId": "warm_honey",
+      "matId": "mat_feather",
+      "title": "羅臼岳の秘密の巣",
+      "text": "ハイマツの隠し通路から秘密の巣を発見！『あたたかハチミツ』と『光る羽』を手に入れた！"
+    },
+    "4,9": {
+      "type": "exit_world",
+      "title": "下山して日本列島マップへ",
+      "text": "日本列島マップへ戻ります。"
+    },
+    "14,3": {
+      "type": "updraft",
+      "target": {
+        "x": 8,
+        "y": 2
+      },
+      "title": "羅臼岳の上昇気流",
+      "text": "知床連山からオホーツク海へ抜ける壮大な上昇気流に乗った！"
+    }
+  }
+}

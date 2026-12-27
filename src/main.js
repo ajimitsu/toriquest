@@ -1,0 +1,1080 @@
+import { AudioSynth } from './engine/audioSynth.js';
+import { SaveManager, DEFAULT_WORLD_NODES } from './engine/saveManager.js';
+import { MapRenderer } from './engine/mapRenderer.js';
+import {
+  STATUS_LABELS,
+  getElementMultiplier,
+  getEffectiveStats,
+  spawnEnemyGroup,
+  chooseAiAction,
+  addBondExp,
+  awardExpAndLevelUp
+} from './engine/battleEngine.js';
+import { DqWindow } from './ui/dqWindow.js';
+import { increasePairAffinity, checkTileLifeBehavior, generateDynamicBanter } from './engine/birdLife.js';
+import { SkyGlideSession } from './engine/glideMode.js';
+
+const TIMES = ['morning', 'day', 'evening', 'night'];
+const WEATHERS = ['clear', 'fog', 'high_wind', 'storm'];
+
+class ToriQuestGame {
+  constructor() {
+    this.canvas = document.getElementById('gameCanvas');
+    this.renderer = new MapRenderer(this.canvas);
+    this.audio = new AudioSynth();
+    this.ui = new DqWindow();
+    this.db = {};
+    this.state = null;
+    this.battle = null;
+    this.sunriseAlpha = 0;
+    this.activeBubble = null;
+    this.bubbleTimer = null;
+    this.glide = null;
+    this.lastFrameTs = null;
+  }
+
+  async init() {
+    const [
+      birds, skills, items, monsters, discoveries,
+      maruyama, yoteizan, daisetsuzan, tomuraushi, tokachidake,
+      poroshiri, akandake, sharidake, rausudake, rishirizan
+    ] = await Promise.all([
+      fetch('./data/birds.json').then((r) => r.json()),
+      fetch('./data/skills.json').then((r) => r.json()),
+      fetch('./data/items.json').then((r) => r.json()),
+      fetch('./data/monsters.json').then((r) => r.json()),
+      fetch('./data/discoveries.json').then((r) => r.json()),
+      fetch('./data/mountains/000_maruyama.json').then((r) => r.json()),
+      fetch('./data/mountains/001_yoteizan.json').then((r) => r.json()),
+      fetch('./data/mountains/002_daisetsuzan.json').then((r) => r.json()),
+      fetch('./data/mountains/003_tomuraushi.json').then((r) => r.json()),
+      fetch('./data/mountains/004_tokachidake.json').then((r) => r.json()),
+      fetch('./data/mountains/005_poroshiri.json').then((r) => r.json()),
+      fetch('./data/mountains/006_akandake.json').then((r) => r.json()),
+      fetch('./data/mountains/007_sharidake.json').then((r) => r.json()),
+      fetch('./data/mountains/008_rausudake.json').then((r) => r.json()),
+      fetch('./data/mountains/009_rishirizan.json').then((r) => r.json())
+    ]);
+    this.db = {
+      birds, skills, items, monsters, discoveries,
+      mountains: {
+        maruyama, yoteizan, daisetsuzan, tomuraushi, tokachidake,
+        poroshiri, akandake, sharidake, rausudake, rishirizan
+      }
+    };
+    this.bindInputs();
+    this.showTitleScreen();
+    requestAnimationFrame((ts) => this.loop(ts));
+  }
+
+  createBirdInstance(template) {
+    return {
+      ...template,
+      level: 1, exp: 0, bondLevel: 1, bondExp: 0,
+      maxHp: template.baseStats.hp, hp: template.baseStats.hp,
+      maxMp: template.baseStats.mp, mp: template.baseStats.mp,
+      atk: template.baseStats.atk, def: template.baseStats.def,
+      spd: template.baseStats.spd, mag: template.baseStats.mag,
+      status: null, tactic: 'aggressive', envShieldTurns: 0, defending: false,
+      equip: { weapon: null, armor: null, accessory: null }
+    };
+  }
+
+  showTitleScreen() {
+    this.state = null;
+    this.ui.setMessage('『とりクエスト』v1.2.1（第1章・北海道9座完結版）へようこそ！\n円山から利尻山まで、日本列島ワールドマップと北海道百名山全9座の大冒険へ！');
+    const btns = [{ label: '🐣 はじめから（ガラ類ガチャ）', onClick: () => this.runGacha() }];
+    if (SaveManager.hasSave()) btns.push({ label: '💾 つづきから', onClick: () => this.loadSavedGame() });
+    btns.push({ label: '🔊 音ON/OFF', onClick: () => this.toggleAudio() });
+    this.ui.setCommands(btns);
+  }
+
+  runGacha() {
+    this.audio.playSfx('chirp');
+    const pool = this.db.birds.gacha_protagonists;
+    const picked = pool[Math.floor(Math.random() * pool.length)];
+    this.ui.setMessage(`【ガラ類ガチャ】主人公は『${picked.name}（${picked.role}）』！\n仕草：${picked.gesture}\n${picked.bio}`);
+    this.ui.setCommands([
+      { label: '▶ この鳥で冒険をはじめる', onClick: () => this.startNewGame(picked) },
+      { label: '🎲 もう一度ガチャを引く', onClick: () => this.runGacha() }
+    ]);
+  }
+
+  startNewGame(protagonistTemplate) {
+    const hero = this.createBirdInstance(protagonistTemplate);
+    this.state = {
+      mode: 'mountain', chapter: 1,
+      party: [hero], cage: [], gold: 60, bondGauge: 25, steps: 0,
+      timeOfDay: 'morning', weather: 'clear', sunriseBuff: false,
+      inventory: { yakuso: 3, dokukeshi: 1 },
+      materials: { mat_feather: 1, mat_spring: 1 },
+      ownedGear: [], dex: [hero.id], flags: {}, questsDone: [],
+      worldCursor: 0,
+      worldNodes: DEFAULT_WORLD_NODES.map((n) => ({ ...n })),
+      currentMountainId: 'maruyama', currentTier: 1, selectedCourse: null,
+      currentMap: this.db.mountains.maruyama,
+      player: { ...this.db.mountains.maruyama.start, facing: 1 },
+      trail: [],
+      seenBondEvents: [],
+      sunriseAchieved: [],
+      pairAffinity: {},
+      stashedNuts: 0,
+      moveMode: 'walk',
+      wingStamina: 10,
+      maxWingStamina: 10,
+      discoveries: [],
+      glideLootCount: {}
+    };
+    this.audio.playBgm('mountain');
+    this.enterExploreUi('序章・第1章『札幌・円山』！母鳥の巣穴や八十八ヶ所コース、隠し通路を探検しよう。夜はエゾフクロウに出会えるかも！');
+  }
+
+  loadSavedGame() {
+    const loaded = SaveManager.load();
+    if (!loaded) return;
+    this.state = loaded;
+    if (this.state.mode === 'mountain') { this.syncCurrentMap(); this.audio.playBgm('mountain'); }
+    else this.audio.playBgm('field');
+    this.enterExploreUi('冒険の書を読み込みました！');
+  }
+
+  syncCurrentMap() {
+    const m = this.db.mountains[this.state.currentMountainId];
+    this.state.currentMap = m.tiers ? (m.tiers.find((t) => t.tier === this.state.currentTier) || m.tiers[0]) : m;
+  }
+
+  enterExploreUi(msg) {
+    this.ui.renderHud(this.state);
+    if (msg) this.ui.setMessage(msg);
+    if (this.state.mode === 'world') {
+      this.ui.setCommands([
+        { label: '◀ 前の山', onClick: () => this.moveWorldCursor(-1) },
+        { label: '▶ 次の山', onClick: () => this.moveWorldCursor(1) },
+        { label: '⛰ この山に入る', onClick: () => this.enterSelectedMountain() },
+        { label: '🐦 鳥かご・装備', onClick: () => this.openPartyMenu() },
+        { label: '📖 野鳥図鑑', onClick: () => this.openDex() },
+        { label: '💾 セーブ', onClick: () => this.quickSave() }
+      ]);
+    } else {
+      const btns = [
+        { label: '💬 なかまトーク', onClick: () => this.openBanter() },
+        { label: this.state.moveMode === 'fly' ? '🐾 歩くに切替' : '🪽 飛ぶに切替', onClick: () => this.toggleMoveMode() },
+        { label: '👂 鳴き声観察', onClick: () => this.startBirdwatching() },
+        { label: '📒 発見手帳', onClick: () => this.openDiscoveries() },
+        { label: '🐦 鳥かご・装備', onClick: () => this.openPartyMenu() },
+        { label: '🎒 どうぐ・素材', onClick: () => this.openInventoryMenu() },
+        { label: '📜 クエスト・図鑑', onClick: () => this.openDex() },
+        { label: '💾 セーブ', onClick: () => this.quickSave() },
+        { label: '🔊 音ON/OFF', onClick: () => this.toggleAudio() }
+      ];
+      // If standing on cleared summit, allow Sunrise Event!
+      const key = `${this.state.player.x},${this.state.player.y}`;
+      const ev = this.state.currentMap.events?.[key];
+      if (ev?.hasSunrise && this.state.flags[`${this.state.currentMountainId}_${this.state.currentTier}_${key}`]) {
+        btns.unshift({ label: '🌅 仲間とご来光を見る', onClick: () => this.triggerSunriseEvent() });
+      }
+      if (this.hasPendingBondEvent()) {
+        btns.unshift({ label: '💖 絆イベント発生！', onClick: () => this.playBondEvent() });
+      }
+      this.ui.setCommands(btns);
+    }
+  }
+
+  recordDiscovery(discId) {
+    this.state.discoveries = this.state.discoveries || [];
+    if (!this.state.discoveries.includes(discId)) {
+      this.state.discoveries.push(discId);
+      const entry = this.db.discoveries?.entries.find((e) => e.id === discId);
+      if (entry) this.showBubble(`📒 発見: ${entry.name}`);
+    }
+  }
+
+  toggleMoveMode() {
+    if (this.state.moveMode === 'fly') {
+      this.state.moveMode = 'walk';
+      this.audio.playSfx('step');
+      this.enterExploreUi('🐾「歩く」モードに切替！足元の発見や水辺の観察がしやすく、はねスタミナも回復するよ。');
+    } else {
+      if ((this.state.wingStamina ?? 10) <= 0) {
+        this.enterExploreUi('はねスタミナが0だよ！少し歩いて羽を休めよう。');
+        return;
+      }
+      this.state.moveMode = 'fly';
+      this.audio.playSfx('chirp');
+      this.enterExploreUi('🪽「飛ぶ」モードに切替！沢や岩場をスイスイ越えられるよ（強風の日は流されやすいので注意！）。');
+    }
+  }
+
+  openDiscoveries() {
+    const found = this.state.discoveries || [];
+    const list = this.db.discoveries.entries.map((e) => {
+      const ok = found.includes(e.id);
+      const tag = e.category === 'sky' ? '空' : '地上';
+      return ok ? `✅ [${e.mountain}/${tag}] ${e.name}：${e.desc}` : `⬜ [${e.mountain}/${tag}] ？？？`;
+    });
+    this.ui.setMessage(`【📒 山歩きの発見手帳 ${found.length}/${this.db.discoveries.entries.length}】\n${list.join('\n')}`);
+    this.ui.setCommands([{ label: '↩ もどる', onClick: () => this.enterExploreUi('探索に戻ります。') }]);
+  }
+
+  startSkyGlide(landingTarget, introText) {
+    this.audio.playSfx('sunrise');
+    this.glideLanding = landingTarget;
+    this.state.glideLootCount = this.state.glideLootCount || {};
+    const mId = this.state.currentMountainId;
+    const alreadyPicked = this.state.glideLootCount[mId] || 0;
+    const remaining = Math.max(0, 5 - alreadyPicked);
+
+    this.glide = new SkyGlideSession(
+      mId,
+      this.state.party,
+      (kind) => {
+        this.audio.playSfx('chirp');
+        this.state.glideLootCount[mId] = (this.state.glideLootCount[mId] || 0) + 1;
+        if (kind === 'feather') this.state.materials.mat_feather = (this.state.materials.mat_feather || 0) + 1;
+        else this.state.inventory.yakuso = (this.state.inventory.yakuso || 0) + 1;
+      },
+      (alt, discId) => {
+        this.audio.playSfx('levelup');
+        if (discId) this.recordDiscovery(discId);
+        this.ui.setMessage(`✨ 高度${alt}mに到達！遠くに雄大なパノラマが開けた！（発見手帳に登録されました）`);
+      },
+      remaining
+    );
+    this.ui.setMessage(`🌬【上昇気流・大空滑空】${introText}\n左右キー／十字キーで風をつかんで高く舞い上がろう！（敵なし・時間制限なし）`);
+    this.ui.setCommands([
+      { label: '◀ 左へ旋回', onClick: () => this.glide && this.glide.steer(-1.8) },
+      { label: '▶ 右へ旋回', onClick: () => this.glide && this.glide.steer(1.8) },
+      { label: '🛬 山頂付近へ着地する', onClick: () => this.endSkyGlide() }
+    ]);
+  }
+
+  endSkyGlide() {
+    if (!this.glide) return;
+    const summary = `最高高度${Math.round(this.glide.maxAltitude)}mまで滑空！羽x${this.glide.collected.feathers}、木の実x${this.glide.collected.nuts}を拾って着地した！`;
+    this.glide = null;
+    this.lastFrameTs = null;
+    this.state.player = { ...this.glideLanding, facing: 1 };
+    this.audio.playSfx('heal');
+    this.enterExploreUi(summary);
+  }
+
+  openBanter() {
+    if (this.glide) return;
+    this.audio.playSfx('chirp');
+    const text = generateDynamicBanter(this.state, this.db.birds.banter);
+    const bondLogs = addBondExp(this.state.party, 8);
+    const pairLogs = increasePairAffinity(this.state, 8);
+    this.showBubble('💬 仲良くおしゃべり♪');
+    this.enterExploreUi(`【なかまトーク】\n${text} ${[...bondLogs, ...pairLogs].join(' ')}`);
+  }
+
+  showBubble(text) {
+    this.activeBubble = text;
+    if (this.bubbleTimer) clearTimeout(this.bubbleTimer);
+    this.bubbleTimer = setTimeout(() => { this.activeBubble = null; }, 2200);
+  }
+
+  hasPendingBondEvent() {
+    return this.state.party.some((b) => {
+      if (!b.bondEvents) return false;
+      return Object.keys(b.bondEvents).some((lv) => (b.bondLevel || 1) >= Number(lv) && !this.state.seenBondEvents.includes(`${b.id}_${lv}`));
+    });
+  }
+
+  playBondEvent() {
+    for (const b of this.state.party) {
+      if (!b.bondEvents) continue;
+      for (const [lv, text] of Object.entries(b.bondEvents)) {
+        const key = `${b.id}_${lv}`;
+        if ((b.bondLevel || 1) >= Number(lv) && !this.state.seenBondEvents.includes(key)) {
+          this.state.seenBondEvents.push(key);
+          b.atk += 2; b.mag += 2; b.spd += 2;
+          this.audio.playSfx('levelup');
+          this.showBubble(`${b.name} ♥絆UP!`);
+          this.enterExploreUi(`${text}
+（絆が深まり ${b.name} の能力がアップした！）`);
+          return;
+        }
+      }
+    }
+  }
+
+  startBirdwatching() {
+    this.ui.setMessage('【👂 野鳥の鳴き声観察】モードを選んでください！\n「耳だけで当てる」は文字ヒントなしの本格観察モード（絆EXP 2倍）です！');
+    this.ui.setCommands([
+      { label: '🎧 耳だけで当てる（上級・絆2倍）', onClick: () => this.runBirdwatchingQuiz(true) },
+      { label: '📖 文字ヒント付きで観察', onClick: () => this.runBirdwatchingQuiz(false) },
+      { label: '↩ もどる', onClick: () => this.enterExploreUi('探索に戻ります。') }
+    ]);
+  }
+
+  runBirdwatchingQuiz(earOnly) {
+    const pool = this.db.birds.wild_dex_species;
+    const target = pool[Math.floor(Math.random() * pool.length)];
+    const decoys = pool.filter((p) => p.id !== target.id).sort(() => Math.random() - 0.5).slice(0, 2);
+    const choices = [target, ...decoys].sort(() => Math.random() - 0.5);
+    this.audio.playBirdCall(target.audioProfile, target.id);
+    const hintLine = earOnly
+      ? '（耳だけモード：音をよく聞いて当てよう！何度でも聞き直せます）'
+      : `鳴き声ヒント：「${target.call}」`;
+    this.ui.setMessage(`【${earOnly ? '🎧 耳だけ観察' : '📖 ガイド観察'}】森の奥から鳴き声が聞こえる…\n${hintLine}\n声の主はどの野鳥かな？`);
+    const btns = choices.map((c) => ({
+      label: `🐦 ${c.name}`,
+      onClick: () => {
+        if (c.id === target.id) {
+          const isNew = !this.state.dex.includes(target.id);
+          if (isNew) this.state.dex.push(target.id);
+          const rewardBond = earOnly ? 24 : 12;
+          const bLogs = addBondExp(this.state.party, rewardBond);
+          this.audio.playSfx('levelup');
+          this.showBubble(`発見！${target.name}`);
+          this.enterExploreUi(`大正解！『${target.name}』（${target.call}）を観察した！${isNew ? '（図鑑に新規登録！）' : ''}${earOnly ? ' 🎧耳だけ観察ボーナス！' : ''} ${bLogs.join(' ')}`);
+        } else {
+          this.audio.playSfx('escape');
+          this.enterExploreUi(`おしい！声の主は『${target.name}』（${target.call}）だったようだ。また耳をすませてみよう！`);
+        }
+      }
+    }));
+    btns.push({ label: '🔊 もういちど聞く', onClick: () => this.audio.playBirdCall(target.audioProfile, target.id) });
+    btns.push({ label: '↩ やめる', onClick: () => this.enterExploreUi('探索に戻ります。') });
+    this.ui.setCommands(btns);
+  }
+
+  triggerSunriseEvent() {
+    const mId = this.state.currentMountainId;
+    const firstTime = !this.state.sunriseAchieved.includes(mId);
+    this.state.timeOfDay = 'morning';
+    this.state.party.forEach((b) => { b.hp = b.maxHp; b.mp = b.maxMp; b.status = null; });
+    this.audio.playSfx('sunrise');
+    this.sunriseAlpha = 1.0;
+    const fade = setInterval(() => {
+      this.sunriseAlpha = Math.max(0, this.sunriseAlpha - 0.025);
+      if (this.sunriseAlpha <= 0) clearInterval(fade);
+    }, 110);
+
+    if (firstTime) {
+      this.state.sunriseAchieved.push(mId);
+      this.state.sunriseBuff = true;
+      if (!this.state.dex.includes('nogoma')) this.state.dex.push('nogoma');
+      const bLogs = addBondExp(this.state.party, 35);
+      this.enterExploreUi(`🌅【初回達成：山頂のご来光】仲間全員が並んで黄金の朝日を見つめている！紅い喉の『ノゴマ』が祝福のさえずりを届けた！全員全回復＋初回報酬『ご来光の祝福』＆絆大幅UP！ ${bLogs.join(' ')}`);
+    } else {
+      this.enterExploreUi('🌅【山頂のご来光】仲間たちと並んで美しい朝日を眺めた。心が洗われ、HPとMPが全回復した！');
+    }
+  }
+
+  moveWorldCursor(delta) {
+    const n = this.state.worldNodes.length;
+    this.state.worldCursor = (this.state.worldCursor + delta + n) % n;
+    const node = this.state.worldNodes[this.state.worldCursor];
+    this.enterExploreUi(`${node.label} を選択中。${node.locked ? '（まだ解放されていません）' : '入山できます！'}`);
+  }
+
+  enterSelectedMountain() {
+    const node = this.state.worldNodes[this.state.worldCursor];
+    if (node.locked) { this.ui.setMessage(`${node.label} はまだ解放されていません。`); return; }
+    if (node.id === 'yoteizan') {
+      this.openYoteiCourseSelector();
+    } else if (this.db.mountains[node.id]) {
+      const m = this.db.mountains[node.id];
+      this.state.mode = 'mountain'; this.state.currentMountainId = node.id; this.state.currentTier = 1;
+      this.state.selectedCourse = null; this.syncCurrentMap();
+      this.state.player = { ...this.state.currentMap.start, facing: 1 };
+      this.state.weather = this.state.currentMap.defaultWeather || 'clear';
+      this.audio.playBgm('mountain');
+      this.enterExploreUi(`${m.name}（標高${m.elevation_m}m・推奨Lv.${m.recommendedLevel || 1}）に入山しました！`);
+    }
+  }
+
+  openYoteiCourseSelector() {
+    const yotei = this.db.mountains.yoteizan;
+    this.ui.setMessage('【羊蹄山 登山口選択】実在4コースからルートを選んでください！');
+    const btns = yotei.courses.map((c) => ({
+      label: `${c.name}（${c.difficulty}）`,
+      onClick: () => {
+        this.state.mode = 'mountain'; this.state.currentMountainId = 'yoteizan';
+        this.state.currentTier = 1; this.state.selectedCourse = c;
+        this.syncCurrentMap();
+        this.state.player = { ...this.state.currentMap.start };
+        this.state.weather = this.state.currentMap.defaultWeather;
+        this.state.inventory[c.startItem] = (this.state.inventory[c.startItem] || 0) + 1;
+        this.audio.playBgm('mountain');
+        this.enterExploreUi(`${c.name}から羊蹄山へ入山！${c.desc}`);
+      }
+    }));
+    btns.push({ label: '↩ もどる', onClick: () => this.enterExploreUi('日本列島マップに戻りました。') });
+    this.ui.setCommands(btns);
+  }
+
+  movePlayer(dx, dy) {
+    if (this.glide) {
+      if (dx !== 0) this.glide.steer(dx);
+      return;
+    }
+    if (!this.state || this.state.mode !== 'mountain' || this.battle) return;
+    const map = this.state.currentMap;
+    let nx = this.state.player.x + dx;
+    let ny = this.state.player.y + dy;
+    if (ny < 0 || ny >= map.height || nx < 0 || nx >= map.width) return;
+    let tile = map.grid[ny][nx];
+    if (tile === '#') return;
+
+    // Walk vs Fly Mechanics!
+    if (this.state.moveMode === 'fly') {
+      if ((this.state.wingStamina ?? 10) <= 0) {
+        this.state.moveMode = 'walk';
+        this.enterExploreUi('はねスタミナが切れた！自動的に「🐾歩く」に切り替わったよ。');
+        return;
+      }
+      this.state.wingStamina = Math.max(0, (this.state.wingStamina ?? 10) - 1);
+      // High wind pushes flying birds gently sideways!
+      if (this.state.weather === 'high_wind' && Math.random() < 0.35) {
+        const driftX = nx + 1;
+        if (driftX < map.width && map.grid[ny][driftX] !== '#') {
+          nx = driftX;
+          tile = map.grid[ny][nx];
+          this.showBubble('🍃 強風に流された！');
+        }
+      }
+    } else {
+      // Walking cannot cross deep stream ('W') or low rock/fallen log ('^') — switch to Fly!
+      if (tile === 'W' || tile === '^') {
+        if (tile === 'W') {
+          this.recordDiscovery(this.state.currentMountainId === 'maruyama' ? 'maru_stream' : 'yotei_spring');
+        }
+        this.enterExploreUi(tile === 'W'
+          ? 'ここは深い沢だ！「🪽 飛ぶ」に切り替えれば上を飛び越えられるよ！'
+          : 'ここは岩場・倒木だ！「🪽 飛ぶ」に切り替えれば飛び越えて近道できるよ！');
+        return;
+      }
+      // Walking recovers wing stamina!
+      this.state.wingStamina = Math.min(this.state.maxWingStamina || 10, (this.state.wingStamina ?? 10) + 1);
+    }
+
+    this.state.trail = [{ x: this.state.player.x, y: this.state.player.y, facing: this.state.player.facing || 1 }, ...(this.state.trail || [])].slice(0, 4);
+    this.state.player.x = nx; this.state.player.y = ny;
+    if (dx !== 0) this.state.player.facing = dx > 0 ? 1 : -1;
+    this.state.steps++;
+    if (this.state.steps % 9 === 0 && this.state.party.length > 1) {
+      const mate = this.state.party[1 + Math.floor(Math.random() * (this.state.party.length - 1))];
+      this.showBubble(this.state.weather === 'storm' ? `${mate.name}: 羽ふっくら💧` : this.state.timeOfDay === 'night' ? `${mate.name}: ねむい…zZ` : `${mate.name}: ぴぴっ♪`);
+    }
+    this.audio.playSfx('step');
+
+    const life = checkTileLifeBehavior(this.state, map, nx, ny);
+    if (life) {
+      if (life.bubble) this.showBubble(life.bubble);
+      if (life.message) this.ui.setMessage(life.message);
+      if (life.action === 'bath') { this.audio.playSfx('heal'); this.recordDiscovery(this.state.currentMountainId === 'maruyama' ? 'maru_stream' : 'yotei_spring'); }
+      if (life.action === 'cache') this.audio.playSfx('chirp');
+    }
+
+    if (tile === '?') {
+      this.ui.setMessage('おや…茂みのすき間に「隠し通路」を見つけた！奥に何かありそうだ！');
+    }
+
+    if (this.state.steps % 16 === 0) {
+      this.state.timeOfDay = TIMES[(TIMES.indexOf(this.state.timeOfDay) + 1) % TIMES.length];
+      if (this.state.currentMountainId === 'yoteizan' && this.state.currentTier >= 2) {
+        this.state.weather = WEATHERS[Math.floor(Math.random() * WEATHERS.length)];
+      }
+      // Night-only wild bird sighting!
+      if (this.state.timeOfDay === 'night' && map.nightDex) {
+        map.nightDex.forEach((id) => {
+          if (!this.state.dex.includes(id)) {
+            this.state.dex.push(id);
+            const sp = this.db.birds.wild_dex_species.find((s) => s.id === id);
+            if (sp) this.ui.setMessage(`🌙 夜限定の野鳥『${sp.name}』を発見し図鑑に登録した！`);
+          }
+        });
+      }
+    }
+
+    const key = `${nx},${ny}`;
+    if (map.events && map.events[key]) { this.triggerEvent(key, map.events[key]); return; }
+    if (tile === 'G' && Math.random() < 0.22) { this.startBattle(null); return; }
+    this.ui.renderHud(this.state);
+  }
+
+  triggerEvent(key, ev) {
+    const flagKey = `${this.state.currentMountainId}_${this.state.currentTier}_${key}`;
+    if (ev.dexUnlock) ev.dexUnlock.forEach((id) => { if (!this.state.dex.includes(id)) this.state.dex.push(id); });
+
+    if (ev.type === 'nest' || ev.type === 'hut') {
+      this.state.party.forEach((b) => { b.hp = b.maxHp; b.mp = b.maxMp; b.status = null; });
+      this.state.cage.forEach((b) => { b.hp = b.maxHp; b.mp = b.maxMp; b.status = null; });
+      this.audio.playSfx('heal');
+      SaveManager.save(this.state);
+      if (ev.type === 'hut' && this.state.currentMountainId === 'yoteizan') this.recordDiscovery('yotei_hut');
+      this.openBaseMenu(ev.type === 'hut', ev.text);
+    } else if (ev.type === 'flock') {
+      this.recordDiscovery('maru_jizo');
+      this.audio.playSfx('chirp');
+      if (ev.rewardSkill && !this.state.party[0].skills.includes(ev.rewardSkill)) this.state.party[0].skills.push(ev.rewardSkill);
+      this.enterExploreUi(ev.text);
+    } else if (ev.type === 'guide') {
+      this.audio.playSfx('chirp');
+      this.enterExploreUi(`【${ev.title}】${ev.text}`);
+    } else if (ev.type === 'quest') {
+      if (ev.questId === 'yotei_pika') this.recordDiscovery('yotei_pika');
+      if (ev.discoveryId) this.recordDiscovery(ev.discoveryId);
+      if (this.state.questsDone.includes(ev.questId)) { this.enterExploreUi(`${ev.title} は達成済みだ！`); return; }
+      this.state.questsDone.push(ev.questId);
+      this.state.gold += ev.rewardGold || 0;
+      if (ev.rewardMat) this.state.materials[ev.rewardMat] = (this.state.materials[ev.rewardMat] || 0) + 1;
+      const bLogs = addBondExp(this.state.party, 20);
+      this.audio.playSfx('levelup');
+      this.enterExploreUi(`${ev.text} ${bLogs.join(' ')}`);
+    } else if (ev.type === 'secret_chest' || ev.type === 'forage') {
+      if (this.state.flags[flagKey]) { this.enterExploreUi(`${ev.title} はすでに調べた後だ。`); return; }
+      this.state.flags[flagKey] = true;
+      this.audio.playSfx(ev.type === 'secret_chest' ? 'levelup' : 'heal');
+      if (ev.isGear) this.state.ownedGear.push(ev.itemId);
+      else if (ev.itemId) this.state.inventory[ev.itemId] = (this.state.inventory[ev.itemId] || 0) + 1;
+      if (ev.matId) this.state.materials[ev.matId] = (this.state.materials[ev.matId] || 0) + 1;
+      if (ev.itemId === 'yotei_bell') this.recordDiscovery('yotei_flower');
+      if (ev.discoveryId) this.recordDiscovery(ev.discoveryId);
+      if (ev.itemId === 'mangetsuso' && this.state.currentMountainId === 'yoteizan') this.recordDiscovery('yotei_crater');
+      this.enterExploreUi(ev.text);
+    } else if (ev.type === 'recruit') {
+      if (this.state.flags[flagKey]) { this.enterExploreUi('仲間と出会った思い出の場所だ。'); return; }
+      this.state.flags[flagKey] = true;
+      const tmpl = this.db.birds.companions.find((c) => c.id === ev.companionId);
+      if (tmpl) {
+        const nb = this.createBirdInstance(tmpl);
+        if (this.state.party.length < 4) this.state.party.push(nb); else this.state.cage.push(nb);
+        this.audio.playSfx('levelup');
+      }
+      this.enterExploreUi(ev.text);
+    } else if (ev.type === 'updraft') {
+      this.startSkyGlide(ev.target, ev.text);
+    } else if (ev.type === 'next_tier' || ev.type === 'prev_tier') {
+      this.state.currentTier = ev.nextTier;
+      this.syncCurrentMap();
+      this.state.player = { ...this.state.currentMap.start };
+      this.state.weather = this.state.currentMap.defaultWeather;
+      this.enterExploreUi(ev.text);
+    } else if (ev.type === 'exit_world') {
+      this.state.mode = 'world'; this.audio.playBgm('field');
+      this.enterExploreUi(ev.text);
+    } else if (ev.type === 'boss') {
+      if (this.state.currentMountainId === 'maruyama') this.recordDiscovery('maru_summit');
+      if (this.state.currentMountainId === 'yoteizan') this.recordDiscovery('yotei_crater');
+      if (this.state.flags[flagKey]) {
+        this.enterExploreUi(`${ev.title} の頂上だ！「🌅 ご来光を待つ」で朝日イベントを見られるよ！`);
+        return;
+      }
+      this.ui.setMessage(ev.preText);
+      this.audio.playSfx('boss');
+      this.startBattle(ev.bossId, () => {
+        this.state.flags[flagKey] = true;
+        const curNode = this.state.worldNodes.find((n) => n.id === this.state.currentMountainId);
+        if (curNode) curNode.cleared = true;
+        const unlock = (id) => { const t = this.state.worldNodes.find((n) => n.id === id); if (t) t.locked = false; };
+        if (this.state.currentMountainId === 'maruyama') {
+          this.state.chapter = 1; unlock('yoteizan'); unlock('akandake');
+        } else if (this.state.currentMountainId === 'yoteizan') {
+          unlock('daisetsuzan'); unlock('tokachidake'); unlock('sharidake');
+        } else if (this.state.currentMountainId === 'daisetsuzan') {
+          unlock('tomuraushi'); unlock('poroshiri'); unlock('rausudake');
+        } else if (this.state.currentMountainId === 'rausudake') {
+          unlock('rishirizan');
+        }
+        if (this.state.worldNodes.filter((n) => n.isHyakumeizan && n.cleared).length >= 5) {
+          unlock('rishirizan');
+        }
+        SaveManager.save(this.state);
+        this.enterExploreUi(ev.postText);
+      });
+    }
+  }
+
+  openBaseMenu(isHut, introText) {
+    this.ui.setMessage(introText);
+    const btns = [{ label: '🔨 素材クラフト', onClick: () => this.openCraftMenu(isHut) }];
+    if (isHut) btns.push({ label: '🏪 避難小屋の売店', onClick: () => this.openHutShop('避難小屋の売店へようこそ！') });
+    btns.push({ label: '↩ 探索に戻る', onClick: () => this.enterExploreUi('準備万端！出発しよう。') });
+    this.ui.setCommands(btns);
+  }
+
+  openCraftMenu(isHut) {
+    const matSummary = Object.entries(this.db.items.materials)
+      .map(([id, m]) => `${m.name}:${this.state.materials[id] || 0}`).join(' / ');
+    this.ui.setMessage(`【素材クラフト】所持素材 → ${matSummary}`);
+    const btns = this.db.items.recipes.map((rec) => {
+      const canCraft = Object.entries(rec.cost).every(([mId, need]) => (this.state.materials[mId] || 0) >= need);
+      const costStr = Object.entries(rec.cost).map(([mId, n]) => `${this.db.items.materials[mId].name}x${n}`).join('+');
+      return {
+        label: `${rec.name} (${costStr})`,
+        disabled: !canCraft,
+        onClick: () => {
+          Object.entries(rec.cost).forEach(([mId, n]) => { this.state.materials[mId] -= n; });
+          if (rec.resultType === 'gear') this.state.ownedGear.push(rec.resultId);
+          else this.state.inventory[rec.resultId] = (this.state.inventory[rec.resultId] || 0) + rec.qty;
+          this.audio.playSfx('levelup');
+          this.openCraftMenu(isHut);
+        }
+      };
+    });
+    btns.push({ label: '↩ もどる', onClick: () => this.openBaseMenu(isHut, 'ほかに用はあるかな？') });
+    this.ui.setCommands(btns);
+  }
+
+  openHutShop(introText) {
+    this.ui.setMessage(`${introText}\n所持金: ${this.state.gold}G`);
+    const shopItems = [...this.db.items.consumables, this.db.items.weapons[1], this.db.items.armors[1], this.db.items.armors[2]];
+    const btns = shopItems.map((it) => ({
+      label: `${it.name} (${it.price}G)`,
+      disabled: this.state.gold < it.price,
+      onClick: () => {
+        this.state.gold -= it.price;
+        if (it.effect) this.state.inventory[it.id] = (this.state.inventory[it.id] || 0) + 1;
+        else this.state.ownedGear.push(it.id);
+        this.audio.playSfx('chirp');
+        this.openHutShop(`${it.name} を購入した！`);
+      }
+    }));
+    btns.push({ label: '↩ もどる', onClick: () => this.openBaseMenu(true, '避難小屋でひと休み。') });
+    this.ui.setCommands(btns);
+  }
+
+  startBattle(bossId = null, onVictory = null) {
+    const map = this.state.currentMap;
+    const enemies = spawnEnemyGroup(map.encounters, this.db.monsters, bossId);
+    this.battle = { enemies, bossId, onVictory, comboCount: 0 };
+    this.audio.playBgm(bossId ? 'boss' : 'battle');
+    this.promptPlayerBattleCommand(`${enemies.map((e) => e.displayName).join('、')} があらわれた！`);
+  }
+
+  getAvailableCombos() {
+    const ids = this.state.party.filter((b) => b.hp > 0).map((b) => b.id);
+    return this.db.skills.combos.filter((c) => c.requires.every((r) => ids.includes(r)));
+  }
+
+  promptPlayerBattleCommand(msg) {
+    this.ui.renderHud(this.state);
+    const active = this.state.party[0];
+    this.ui.setMessage(msg);
+    this.ui.setCommands([
+      { label: '⚔ たたかう', onClick: () => this.executeBattleRound({ type: 'attack' }) },
+      { label: '🛡 ぼうぎょ', onClick: () => this.executeBattleRound({ type: 'defend' }) },
+      { label: '✨ じゅもん・特技', onClick: () => this.openBattleSkills(active) },
+      { label: '🤝 れんけい技', disabled: this.state.bondGauge < 100, onClick: () => this.openBattleCombos() },
+      { label: '🎒 どうぐ', onClick: () => this.openBattleItems() },
+      { label: '💨 にげる', disabled: Boolean(this.battle.bossId), onClick: () => this.attemptEscape() }
+    ]);
+  }
+
+  openBattleCombos() {
+    const combos = this.getAvailableCombos();
+    const btns = combos.map((c) => ({
+      label: c.name,
+      onClick: () => this.executeBattleRound({ type: 'combo', combo: c })
+    }));
+    btns.push({ label: '↩ もどる', onClick: () => this.promptPlayerBattleCommand('コマンドを選んでください。') });
+    this.ui.setMessage('【固有の連携技】発動する連携を選んでください！');
+    this.ui.setCommands(btns);
+  }
+
+  openBattleSkills(bird) {
+    const btns = (bird.skills || []).map((id) => {
+      const sk = this.db.skills.skills[id];
+      return { label: `${sk.name} (MP${sk.mp})`, disabled: bird.mp < sk.mp, onClick: () => this.executeBattleRound({ type: 'skill', skill: { id, ...sk } }) };
+    });
+    btns.push({ label: '↩ もどる', onClick: () => this.promptPlayerBattleCommand('コマンドを選んでください。') });
+    this.ui.setCommands(btns);
+  }
+
+  openBattleItems() {
+    const btns = Object.entries(this.state.inventory).filter(([, c]) => c > 0).map(([id, c]) => {
+      const it = this.db.items.consumables.find((x) => x.id === id);
+      return { label: `${it.name} x${c}`, onClick: () => this.executeBattleRound({ type: 'item', item: it }) };
+    });
+    btns.push({ label: '↩ もどる', onClick: () => this.promptPlayerBattleCommand('コマンドを選んでください。') });
+    this.ui.setCommands(btns);
+  }
+
+  attemptEscape() {
+    this.audio.playSfx('escape');
+    const logs = ['パーティはうまく逃げ出した！'];
+    if (this.state.chapter === 1) {
+      const lvlLogs = awardExpAndLevelUp(this.state.party, this.state.cage, 9, false);
+      logs.push('親鳥の教えどおり危機回避に成功！経験値9を獲得！', ...lvlLogs);
+    }
+    this.battle = null; this.audio.playBgm('mountain');
+    this.enterExploreUi(logs.join(' '));
+  }
+
+  executeBattleRound(heroAction) {
+    const logs = [];
+    const map = this.state.currentMap;
+    const env = map.environment || [];
+    const terrain = map.terrain || 'forest';
+    const weather = this.state.weather;
+
+    this.state.party.forEach((p) => { p.defending = false; });
+
+    const actors = [
+      ...this.state.party.filter((b) => b.hp > 0).map((b, i) => ({
+        side: 'ally', unit: b, isHero: i === 0,
+        stats: getEffectiveStats(b, this.db.items, env, weather, this.state.sunriseBuff)
+      })),
+      ...this.battle.enemies.filter((e) => e.hp > 0).map((e) => ({
+        side: 'enemy', unit: e, stats: { atk: e.atk, def: e.def, spd: e.spd }
+      }))
+    ].sort((a, b) => b.stats.spd - a.stats.spd);
+
+    for (const act of actors) {
+      if (act.unit.hp <= 0) continue;
+      const aliveEnemies = this.battle.enemies.filter((e) => e.hp > 0);
+      const aliveAllies = this.state.party.filter((p) => p.hp > 0);
+      if (aliveEnemies.length === 0 || aliveAllies.length === 0) break;
+
+      if (act.side === 'ally') {
+        const bird = act.unit;
+        if (act.stats.envDebuff) bird.mp = Math.max(0, bird.mp - 1);
+        if (bird.status === 'poison') { bird.hp = Math.max(1, bird.hp - 4); logs.push(`${bird.name}はどくで4ダメージ！`); }
+        if (bird.status === 'paralyze' && Math.random() < 0.4) { logs.push(`${bird.name}はしびれて動けない！`); continue; }
+        if (bird.envShieldTurns > 0) bird.envShieldTurns--;
+
+        const action = act.isHero ? heroAction : chooseAiAction(bird, this.state.party, this.battle.enemies, this.db.skills);
+        const targetEnemy = aliveEnemies[0];
+        const comboBonus = 1 + Math.min(0.35, this.battle.comboCount * 0.08);
+
+        if (action.type === 'defend') {
+          this.state.party.forEach((p) => { p.defending = true; });
+          logs.push('パーティは羽をすぼめて防御態勢をとった！（被ダメージ半減）');
+        } else if (action.type === 'combo') {
+          this.state.bondGauge = 0;
+          const c = action.combo;
+          this.audio.playSfx(c.type === 'combo_heal_shield' ? 'heal' : 'weak');
+          if (c.type === 'combo_heal_shield') {
+            this.state.party.forEach((p) => { if (p.hp > 0) { p.hp = Math.min(p.maxHp, p.hp + c.power); p.status = null; p.envShieldTurns = 4; } });
+            logs.push(`【${c.name}】全員HP大回復＆4ターン鉄壁バリア！`);
+          } else {
+            aliveEnemies.forEach((e) => {
+              const { mult } = getElementMultiplier(c.element, e, terrain);
+              const dmg = Math.floor((act.stats.atk * c.power + act.stats.mag) * mult);
+              e.hp = Math.max(0, e.hp - dmg);
+            });
+            this.battle.comboCount += 2;
+            logs.push(`【${c.name}】敵全体に超威力の連携ダメージ！`);
+          }
+        } else if (action.type === 'item') {
+          this.state.inventory[action.item.id]--;
+          this.audio.playSfx('heal');
+          const it = action.item;
+          if (it.effect === 'heal_hp') bird.hp = Math.min(bird.maxHp, bird.hp + it.power);
+          else if (it.effect === 'heal_mp') bird.mp = Math.min(bird.maxMp, bird.mp + it.power);
+          else if (it.effect === 'cure_status') bird.status = null;
+          else if (it.effect === 'cure_cold_heal') { bird.status = null; bird.hp = Math.min(bird.maxHp, bird.hp + it.power); }
+          logs.push(`${bird.name}は${it.name}を使った！`);
+        } else if (action.type === 'skill') {
+          const sk = action.skill;
+          bird.mp = Math.max(0, bird.mp - sk.mp);
+          this.audio.playSfx(sk.type.includes('heal') ? 'heal' : 'spell');
+          if (sk.type === 'heal_all') {
+            this.state.party.forEach((p) => { if (p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + sk.power + Math.floor(act.stats.mag * 0.5)); });
+            logs.push(`${bird.name}の${sk.name}！みんなのHPが回復！`);
+          } else if (sk.type === 'heal_one') {
+            bird.hp = Math.min(bird.maxHp, bird.hp + sk.power);
+            logs.push(`${bird.name}の${sk.name}！HP回復！`);
+          } else if (sk.type === 'env_shield') {
+            this.state.party.forEach((p) => { p.envShieldTurns = sk.turns; if (p.status === 'cold') p.status = null; });
+            logs.push(`${bird.name}の${sk.name}！環境デバフ＆大技を軽減！`);
+          } else if (sk.type === 'buff_all') {
+            this.state.party.forEach((p) => { p[`${sk.stat}Buff`] = sk.power; });
+            logs.push(`${bird.name}の${sk.name}！味方全体の力が高まった！`);
+          } else if (sk.type === 'magic_all' || sk.type === 'phys_all') {
+            aliveEnemies.forEach((e) => {
+              const { mult, note } = getElementMultiplier(sk.element, e, terrain);
+              const base = sk.type === 'magic_all' ? (sk.power + act.stats.mag * 0.8) : (act.stats.atk * sk.power);
+              const dmg = Math.max(5, Math.floor((base - e.def / 3) * mult * comboBonus));
+              e.hp = Math.max(0, e.hp - dmg);
+              if (note) this.audio.playSfx('weak');
+            });
+            this.battle.comboCount++;
+            logs.push(`${bird.name}の${sk.name}！敵全体にダメージ！`);
+          } else {
+            const { mult, note } = getElementMultiplier(sk.element, targetEnemy, terrain);
+            const dmg = Math.max(6, Math.floor((act.stats.atk * (sk.power || 1.45) - targetEnemy.def / 2) * mult * comboBonus));
+            targetEnemy.hp = Math.max(0, targetEnemy.hp - dmg);
+            this.battle.comboCount++;
+            if (note) this.audio.playSfx('weak');
+            logs.push(`${bird.name}の${sk.name}！${note}${targetEnemy.displayName}に${dmg}ダメージ！`);
+          }
+        } else {
+          this.audio.playSfx('attack');
+          const { mult, note } = getElementMultiplier('physical', targetEnemy, terrain);
+          const dmg = Math.max(2, Math.floor((act.stats.atk * 1.15 - targetEnemy.def / 2 + Math.random() * 3) * mult * comboBonus));
+          targetEnemy.hp = Math.max(0, targetEnemy.hp - dmg);
+          this.battle.comboCount++;
+          this.state.bondGauge = Math.min(100, this.state.bondGauge + 15);
+          logs.push(`${bird.name}の攻撃！${note}${targetEnemy.displayName}に${dmg}ダメージ！`);
+        }
+      } else {
+        const enemy = act.unit;
+        // Boss Telegraph Execution or Start Charging
+        if (enemy.isBoss && enemy.telegraph) {
+          if (enemy.charging) {
+            enemy.charging = false;
+            const targets = enemy.telegraph.all ? aliveAllies : [aliveAllies[Math.floor(Math.random() * aliveAllies.length)]];
+            targets.forEach((t) => {
+              const tStats = getEffectiveStats(t, this.db.items, env, weather, this.state.sunriseBuff);
+              let dmg = Math.max(3, Math.floor(enemy.atk * enemy.telegraph.mult - tStats.def / 2));
+              if (t.defending) dmg = Math.floor(dmg * 0.45);
+              if (t.envShieldTurns > 0) dmg = Math.floor(dmg * 0.75);
+              t.hp = Math.max(0, t.hp - dmg);
+            });
+            this.battle.comboCount = 0;
+            this.audio.playSfx('boss');
+            logs.push(`💥 ${enemy.displayName}の『${enemy.telegraph.name}』が炸裂！`);
+            continue;
+          } else if (Math.random() < 0.35) {
+            enemy.charging = true;
+            logs.push(`⚠ 【行動予告】${enemy.displayName}は${enemy.telegraph.warn}`);
+            continue;
+          }
+        }
+
+        if (enemy.canCallAlly && this.battle.enemies.length < 3 && Math.random() < 0.22) {
+          const tmpl = this.db.monsters[enemy.callPool || enemy.id];
+          this.battle.enemies.push({ ...tmpl, maxHp: tmpl.hp, displayName: `${tmpl.name}増援`, charging: false, uid: `ally_${Date.now()}` });
+          logs.push(`${enemy.displayName}は なかまを よんだ！`);
+          continue;
+        }
+        const target = aliveAllies[Math.floor(Math.random() * aliveAllies.length)];
+        const tStats = getEffectiveStats(target, this.db.items, env, weather, this.state.sunriseBuff);
+        let dmg = Math.max(1, Math.floor(enemy.atk - tStats.def / 2 + Math.random() * 3));
+        if (target.defending) dmg = Math.max(1, Math.floor(dmg * 0.5));
+        target.hp = Math.max(0, target.hp - dmg);
+        const pinchBonus = target.hp > 0 && target.hp <= target.maxHp * 0.25 ? 25 : 10;
+        this.state.bondGauge = Math.min(100, this.state.bondGauge + pinchBonus);
+        logs.push(`${enemy.displayName}の攻撃！${target.name}に${dmg}ダメージ！`);
+        if (enemy.ailment && !target.status && !target.defending && Math.random() < enemy.ailment.chance) {
+          target.status = enemy.ailment.type;
+          logs.push(`${enemy.ailment.msg}${target.name}は『${STATUS_LABELS[enemy.ailment.type]}』になった！`);
+        }
+      }
+    }
+
+    if (this.battle.enemies.every((e) => e.hp <= 0)) {
+      const mult = this.state.selectedCourse?.expMult || 1.0;
+      const totalExp = Math.floor(this.battle.enemies.reduce((s, e) => s + e.exp, 0) * mult);
+      const totalGold = this.battle.enemies.reduce((s, e) => s + e.gold, 0);
+      this.state.gold += totalGold;
+      // Material drop!
+      const dropLog = [];
+      this.battle.enemies.forEach((e) => {
+        if (e.dropMat && Math.random() < 0.45) {
+          this.state.materials[e.dropMat] = (this.state.materials[e.dropMat] || 0) + 1;
+          dropLog.push(`素材『${this.db.items.materials[e.dropMat].name}』`);
+        }
+      });
+      const lvlLogs = awardExpAndLevelUp(this.state.party, this.state.cage, totalExp, this.state.currentMountainId === 'yoteizan');
+      const bondLogs = [...addBondExp(this.state.party, this.battle.bossId ? 25 : 8), ...increasePairAffinity(this.state, this.battle.bossId ? 15 : 5)];
+      if (lvlLogs.length || bondLogs.length) this.audio.playSfx('levelup');
+      const cb = this.battle.onVictory;
+      this.battle = null; this.audio.playBgm('mountain');
+      if (cb) cb();
+      else this.enterExploreUi(`魔物をたおした！EXP+${totalExp} / ${totalGold}G ${dropLog.length ? ' / ' + dropLog.join(',') + '獲得！' : ''} ${lvlLogs.join(' ')} ${bondLogs.join(' ')}`);
+      return;
+    }
+
+    if (this.state.party.every((p) => p.hp <= 0)) {
+      this.battle = null;
+      this.state.party.forEach((p) => { p.hp = p.maxHp; p.mp = p.maxMp; p.status = null; });
+      this.state.player = { ...this.state.currentMap.start };
+      this.audio.playBgm('mountain');
+      this.enterExploreUi('パーティは力尽きた…安全な登山口まで運ばれ体力を回復した！');
+      return;
+    }
+
+    this.promptPlayerBattleCommand(logs.slice(-4).join('\n'));
+  }
+
+  openPartyMenu() {
+    const hero = this.state.party[0];
+    const gearNames = this.state.ownedGear.map((gid) => {
+      const it = this.db.items.weapons.find((x) => x.id === gid) || this.db.items.armors.find((x) => x.id === gid) || this.db.items.accessories.find((x) => x.id === gid);
+      return it ? it.name : gid;
+    });
+    this.ui.setMessage(`【パーティ＆鳥かご】前衛:${this.state.party.length}/4羽 / 鳥かご:${this.state.cage.length}羽\n所持装備: ${gearNames.length ? gearNames.join('、') : 'なし'}`);
+    const btns = [
+      { label: '🪺 渡り鳥の仲間を呼ぶ（全18羽）', onClick: () => this.openBirdRosterCall() }
+    ];
+    this.state.cage.forEach((cb, idx) => {
+      btns.push({
+        label: `🔄 ${cb.name} を前衛へ`,
+        onClick: () => {
+          if (this.state.party.length < 4) {
+            this.state.party.push(this.state.cage.splice(idx, 1)[0]);
+          } else {
+            const out = this.state.party.pop();
+            this.state.party.push(this.state.cage.splice(idx, 1)[0]);
+            this.state.cage.push(out);
+          }
+          this.audio.playSfx('chirp');
+          this.openPartyMenu();
+        }
+      });
+    });
+    this.state.ownedGear.forEach((gid) => {
+      const w = this.db.items.weapons.find((x) => x.id === gid);
+      const a = this.db.items.armors.find((x) => x.id === gid);
+      const ac = this.db.items.accessories.find((x) => x.id === gid);
+      const item = w || a || ac;
+      const slot = w ? 'weapon' : a ? 'armor' : 'accessory';
+      if (item) {
+        btns.push({
+          label: `${hero.name}に${item.name}を装備`,
+          onClick: () => { hero.equip[slot] = item.id; this.audio.playSfx('chirp'); this.openPartyMenu(); }
+        });
+      }
+    });
+    btns.push({ label: '↩ もどる', onClick: () => this.enterExploreUi('冒険に戻ります。') });
+    this.ui.setCommands(btns);
+  }
+
+  openBirdRosterCall() {
+    const ownedIds = new Set([...this.state.party.map((b) => b.id), ...this.state.cage.map((b) => b.id)]);
+    const available = this.db.birds.companions.filter((c) => !ownedIds.has(c.id));
+    this.ui.setMessage(`【渡り鳥の集い（全18羽ロスター）】\nまだ仲間になっていない野鳥・インコを呼んでパーティや鳥かごに加えられます（残り${available.length}羽）`);
+    const btns = available.slice(0, 6).map((c) => ({
+      label: `🐦 ${c.name}（${c.role}）`,
+      onClick: () => {
+        const nb = this.createBirdInstance(c);
+        if (this.state.party.length < 4) this.state.party.push(nb); else this.state.cage.push(nb);
+        if (!this.state.dex.includes(c.id)) this.state.dex.push(c.id);
+        this.audio.playSfx('levelup');
+        this.showBubble(`${c.name}が仲間に！`);
+        this.openPartyMenu();
+      }
+    }));
+    btns.push({ label: '↩ もどる', onClick: () => this.openPartyMenu() });
+    this.ui.setCommands(btns);
+  }
+
+  openInventoryMenu() {
+    const mats = Object.entries(this.db.items.materials).map(([id, m]) => `${m.name}:${this.state.materials[id] || 0}`).join(' / ');
+    const btns = Object.entries(this.state.inventory).filter(([, c]) => c > 0).map(([id, c]) => {
+      const it = this.db.items.consumables.find((x) => x.id === id);
+      return {
+        label: `${it.name} x${c}`,
+        onClick: () => {
+          this.state.inventory[id]--;
+          const b = this.state.party[0];
+          if (it.effect === 'heal_hp') b.hp = Math.min(b.maxHp, b.hp + it.power);
+          if (it.effect === 'heal_mp') b.mp = Math.min(b.maxMp, b.mp + it.power);
+          if (it.effect === 'cure_status' || it.effect === 'cure_cold_heal') b.status = null;
+          this.audio.playSfx('heal'); this.openInventoryMenu();
+        }
+      };
+    });
+    btns.push({ label: '↩ もどる', onClick: () => this.enterExploreUi('冒険に戻ります。') });
+    this.ui.setMessage(`【どうぐ＆素材】素材：${mats}`);
+    this.ui.setCommands(btns);
+  }
+
+  openDex() {
+    const entries = this.db.birds.wild_dex_species
+      .filter((s) => this.state.dex.includes(s.id))
+      .map((s) => `・${s.name}（${s.area}/${s.time}）：${s.note}`);
+    this.ui.setMessage(`【日本野鳥図鑑 ${entries.length}/${this.db.birds.wild_dex_species.length}種】【達成クエスト ${this.state.questsDone.length}/10】\n${entries.join('\n')}`);
+    this.ui.setCommands([{ label: '↩ もどる', onClick: () => this.enterExploreUi('探索に戻ります。') }]);
+  }
+
+  quickSave() {
+    if (this.glide) return;
+    SaveManager.save(this.state);
+    this.audio.playSfx('heal');
+    this.ui.setMessage('冒険の書（v1.2.1）に記録しました！');
+    this.ui.setCommands([
+      { label: '⬇ JSONセーブ書き出し', onClick: () => SaveManager.exportJson(this.state) },
+      { label: '↩ もどる', onClick: () => this.enterExploreUi('冒険を再開します。') }
+    ]);
+  }
+
+  toggleAudio() {
+    const muted = this.audio.toggleMute();
+    this.ui.setMessage(muted ? 'サウンドをOFFにしました。' : 'サウンドをONにしました。');
+  }
+
+  bindInputs() {
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) e.preventDefault();
+      if (e.key === 'ArrowUp' || e.key === 'w') this.movePlayer(0, -1);
+      if (e.key === 'ArrowDown' || e.key === 's') this.movePlayer(0, 1);
+      if (e.key === 'ArrowLeft' || e.key === 'a') this.movePlayer(-1, 0);
+      if (e.key === 'ArrowRight' || e.key === 'd') this.movePlayer(1, 0);
+      if (this.glide && (e.key === 'Escape' || e.key === 'Enter')) this.endSkyGlide();
+    });
+
+    const bindHold = (id, dx, dy) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      let timer = null;
+      const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
+      el.addEventListener('pointerdown', (e) => {
+        e.preventDefault(); this.movePlayer(dx, dy); stop();
+        timer = setInterval(() => this.movePlayer(dx, dy), 160);
+      });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => el.addEventListener(ev, stop));
+    };
+    bindHold('btnUp', 0, -1); bindHold('btnDown', 0, 1);
+    bindHold('btnLeft', -1, 0); bindHold('btnRight', 1, 0);
+
+    const quickMenu = document.getElementById('btnQuickMenu');
+    const quickSave = document.getElementById('btnQuickSave');
+    if (quickMenu) quickMenu.onclick = () => { if (this.state && !this.battle && !this.glide) this.openBanter(); };
+    if (quickSave) quickSave.onclick = () => { if (this.state && !this.battle && !this.glide) this.quickSave(); };
+
+    let touchStart = null;
+    this.canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    }, { passive: true });
+    this.canvas.addEventListener('touchend', (e) => {
+      if (!touchStart || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - touchStart.x;
+      const dy = e.changedTouches[0].clientY - touchStart.y;
+      touchStart = null;
+      if (Math.hypot(dx, dy) < 24) return;
+      if (Math.abs(dx) > Math.abs(dy)) this.movePlayer(dx > 0 ? 1 : -1, 0);
+      else this.movePlayer(0, dy > 0 ? 1 : -1);
+    }, { passive: true });
+
+    const layoutBtn = document.getElementById('layoutToggleBtn');
+    const modes = ['auto', 'mobile', 'desktop'];
+    const labels = { auto: '表示: 自動', mobile: '表示: 📱スマホ', desktop: '表示: 💻PC' };
+    if (layoutBtn) {
+      layoutBtn.onclick = () => {
+        const cur = document.body.dataset.layout || 'auto';
+        const next = modes[(modes.indexOf(cur) + 1) % modes.length];
+        document.body.dataset.layout = next;
+        layoutBtn.textContent = labels[next];
+      };
+    }
+  }
+
+  loop(ts = performance.now()) {
+    const dt = this.lastFrameTs ? (ts - this.lastFrameTs) / 1000 : 1 / 60;
+    this.lastFrameTs = ts;
+    if (this.state) {
+      if (this.glide) {
+        this.glide.render(this.renderer.ctx, this.canvas, dt);
+      } else if (this.battle) {
+        this.renderer.renderBattleScene(this.battle, this.state.party, this.state.timeOfDay, this.state.weather, this.state.currentMap?.terrainLabel);
+      } else if (this.state.mode === 'world') {
+        this.renderer.renderWorldMap(this.state);
+      } else {
+        this.renderer.renderMountainMap(
+          this.state.currentMap, this.state.player, this.state.party, this.state.trail || [],
+          this.state.timeOfDay, this.state.weather, this.sunriseAlpha, this.activeBubble
+        );
+      }
+    }
+    requestAnimationFrame((ts) => this.loop(ts));
+  }
+}
+
+new ToriQuestGame().init();

@@ -1,0 +1,9 @@
+{
+  "name": "とりクエスト 〜渡り鳥と日本百名山の大冒険〜",
+  "short_name": "とりクエスト",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#0d1117",
+  "orientation": "any"
+}
