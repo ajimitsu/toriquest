@@ -72,10 +72,11 @@
     },
     "9,8": {
       "type": "secret_chest",
-      "itemId": "warm_honey",
+      "itemId": "owl_eye_lens",
       "matId": "mat_feather",
       "title": "大雪山（旭岳）の秘密の巣",
-      "text": "ハイマツの隠し通路から秘密の巣を発見！『あたたかハチミツ』と『光る羽』を手に入れた！"
+      "text": "大雪山の秘密の岩陰で『フクロウの瞳レンズ（アクセ：攻撃+6・素早さ+5）』を見つけた！",
+      "isGear": true
     },
     "4,9": {
       "type": "exit_world",

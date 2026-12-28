@@ -72,10 +72,11 @@
     },
     "9,8": {
       "type": "secret_chest",
-      "itemId": "warm_honey",
+      "itemId": "lava_weave_mantle",
       "matId": "mat_feather",
       "title": "十勝岳の秘密の巣",
-      "text": "ハイマツの隠し通路から秘密の巣を発見！『あたたかハチミツ』と『光る羽』を手に入れた！"
+      "text": "十勝岳の噴気孔そばで『溶岩織りのマント（防具：防御+24・耐寒/耐雷雨）』を見つけた！",
+      "isGear": true
     },
     "4,9": {
       "type": "exit_world",

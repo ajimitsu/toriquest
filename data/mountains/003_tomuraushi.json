@@ -73,10 +73,11 @@
     },
     "9,8": {
       "type": "secret_chest",
-      "itemId": "warm_honey",
+      "itemId": "deer_antler_claw",
       "matId": "mat_feather",
       "title": "トムラウシ山の秘密の巣",
-      "text": "ハイマツの隠し通路から秘密の巣を発見！『あたたかハチミツ』と『光る羽』を手に入れた！"
+      "text": "トムラウシの岩場で『蝦夷鹿の角ツメ（武器：攻撃+22・防御+3）』を見つけた！",
+      "isGear": true
     },
     "4,9": {
       "type": "exit_world",

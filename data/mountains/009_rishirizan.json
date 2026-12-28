@@ -73,10 +73,11 @@
     },
     "9,8": {
       "type": "secret_chest",
-      "itemId": "warm_honey",
+      "itemId": "hyakumeizan_wing_crest",
       "matId": "mat_feather",
       "title": "利尻山（利尻富士）の秘密の巣",
-      "text": "ハイマツの隠し通路から秘密の巣を発見！『あたたかハチミツ』と『光る羽』を手に入れた！"
+      "text": "利尻山の秘宝『百名山制覇の翼章（アクセ：全能力+10＆全状態異常耐性）』を手に入れた！",
+      "isGear": true
     },
     "4,9": {
       "type": "exit_world",

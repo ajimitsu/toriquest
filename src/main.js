@@ -17,6 +17,29 @@ import { SkyGlideSession } from './engine/glideMode.js';
 const TIMES = ['morning', 'day', 'evening', 'night'];
 const WEATHERS = ['clear', 'fog', 'high_wind', 'storm'];
 
+const STARTER_HINTS = {
+  shijukara: '★初心者おすすめ！攻守のバランスが良く、1羽旅でも安定して戦える万能リーダー',
+  yamagara: '★1羽旅に強い！HPが高く「木の実回復」で粘り強く戦えるタフな守り役',
+  higara: '★スピード型！先手を取りやすく全体風技でザコ戦がサクサク進む',
+  kogara: '★耐寒・堅実型！寒い高山でもバテにくく、北海道の山々にぴったり',
+  enaga_proto: '★回復・魔力型！回復じゅもんが得意で、仲間が増えてからさらに頼もしい'
+};
+
+const MILESTONE_RECRUITS = {
+  yoteizan: { id: 'shimaenaga', hint: '全体回復＆寒さバリアの頼れるヒーラー！高山の連戦がぐっと楽になるよ！' },
+  akandake: { id: 'kisekirei', hint: '圧倒的な素早さ＆水技のスピードアタッカー！先手で敵を削れるよ！' },
+  daisetsuzan: { id: 'hoshigarasu', hint: '高山・強風に強い高火力アタッカー！大雪山系の強敵に大活躍！' },
+  poroshiri: { id: 'kawagarasu', hint: '高いHPと防御を誇る頼もしいタンク役！ボスの大技も耐えやすいよ！' },
+  rausudake: { id: 'raicho', hint: '高山帯の守護神！悪天候に強く攻守ともにトップクラスの切り札！' }
+};
+
+const TACTIC_LABELS = {
+  aggressive: 'ガンガンいこうぜ',
+  heal: 'いのちだいじに',
+  no_mp: 'MPせつやく'
+};
+
+
 class ToriQuestGame {
   constructor() {
     this.canvas = document.getElementById('gameCanvas');
@@ -87,30 +110,57 @@ class ToriQuestGame {
 
   showTitleScreen() {
     this.state = null;
-    this.ui.setMessage('『とりクエスト』v1.5.1（第1章・北海道9座完結版）へようこそ！\n円山から利尻山まで、日本列島ワールドマップと北海道百名山全9座の大冒険へ！');
-    const btns = [{ label: '🐣 はじめから（ガラ類ガチャ）', onClick: () => this.runGacha() }];
+    this.ui.setMessage('『とりクエスト』v1.6.0（第1章・北海道9座完結版）へようこそ！\n最初は1羽からスタート！装備を整え、色々な山をクリアしながら仲間と北海道百名山をめぐろう！');
+    const btns = [{ label: '🐣 はじめから（最初の1羽を選ぶ）', onClick: () => this.openStarterSelect() }];
     if (SaveManager.hasSave()) btns.push({ label: '💾 つづきから', onClick: () => this.loadSavedGame() });
-    btns.push({ label: '🏷 バージョン情報 (v1.5.1)', onClick: () => this.openVersionInfo(true) });
+    btns.push({ label: '🏷 バージョン情報 (v1.6.0)', onClick: () => this.openVersionInfo(true) });
     btns.push({ label: '🔊 音ON/OFF', onClick: () => this.toggleAudio() });
     this.ui.setCommands(btns);
+  }
+
+  openStarterSelect() {
+    const pool = this.db.birds.gacha_protagonists;
+    const hintList = pool.map((b) => `・${b.name}：${STARTER_HINTS[b.id] || b.role}`).join('\n');
+    this.ui.setMessage(
+      `【🐣 最初の1羽を選ぼう！（1羽旅スタート）】\n` +
+      `最初は1羽だけで円山から出発します！迷ったら『シジュウカラ』か『ヤマガラ』がおすすめだよ。\n${hintList}`
+    );
+    const btns = pool.map((b) => ({
+      label: `🐦 ${b.name}（${b.role}）`,
+      onClick: () => this.confirmStarter(b)
+    }));
+    btns.push({ label: '🎲 ガチャでおまかせ決定', onClick: () => this.runGacha() });
+    btns.push({ label: '↩ タイトルへ戻る', onClick: () => this.showTitleScreen() });
+    this.ui.setCommands(btns);
+  }
+
+  confirmStarter(picked) {
+    this.audio.playSfx('chirp');
+    const tip = STARTER_HINTS[picked.id] || picked.bio;
+    this.ui.setMessage(
+      `【最初の相棒】『${picked.name}（${picked.role}）』\n` +
+      `💡ヒント：${tip}\n` +
+      `能力：HP${picked.baseStats.hp} / MP${picked.baseStats.mp} / 攻${picked.baseStats.atk} / 守${picked.baseStats.def} / 速${picked.baseStats.spd}\n` +
+      `${picked.bio}`
+    );
+    this.ui.setCommands([
+      { label: `▶ ${picked.name} で1羽旅をはじめる！`, onClick: () => this.startNewGame(picked) },
+      { label: '↩ ほかの鳥も見る', onClick: () => this.openStarterSelect() }
+    ]);
   }
 
   runGacha() {
     this.audio.playSfx('chirp');
     const pool = this.db.birds.gacha_protagonists;
     const picked = pool[Math.floor(Math.random() * pool.length)];
-    this.ui.setMessage(`【ガラ類ガチャ】主人公は『${picked.name}（${picked.role}）』！\n仕草：${picked.gesture}\n${picked.bio}`);
-    this.ui.setCommands([
-      { label: '▶ この鳥で冒険をはじめる', onClick: () => this.startNewGame(picked) },
-      { label: '🎲 もう一度ガチャを引く', onClick: () => this.runGacha() }
-    ]);
+    this.confirmStarter(picked);
   }
 
   startNewGame(protagonistTemplate) {
     const hero = this.createBirdInstance(protagonistTemplate);
     this.state = {
       mode: 'mountain', chapter: 1,
-      party: [hero], cage: [], gold: 60, bondGauge: 25, steps: 0,
+      party: [hero], cage: [], gold: 80, bondGauge: 25, steps: 0,
       timeOfDay: 'morning', weather: 'clear', sunriseBuff: false,
       inventory: { yakuso: 3, dokukeshi: 1 },
       materials: { mat_feather: 1, mat_spring: 1 },
@@ -157,7 +207,9 @@ class ToriQuestGame {
         { label: '◀ 前の山', onClick: () => this.moveWorldCursor(-1) },
         { label: '▶ 次の山', onClick: () => this.moveWorldCursor(1) },
         { label: '⛰ この山に入る', onClick: () => this.enterSelectedMountain() },
-        { label: '🐦 鳥かご・装備', onClick: () => this.openPartyMenu() },
+        { label: '⚔ そうび（武器/防具/アクセ）', onClick: () => this.openEquipMenu() },
+        { label: '🏪 どんぐり商店', onClick: () => this.openShopMenu('world') },
+        { label: '🐦 パーティ・作戦', onClick: () => this.openPartyMenu() },
         { label: '💡 冒険のヒント', onClick: () => this.openAdventureHint() },
         { label: '📖 野鳥図鑑', onClick: () => this.openDex() },
         { label: '💾 セーブ', onClick: () => this.quickSave() },
@@ -171,7 +223,8 @@ class ToriQuestGame {
         { label: '💡 冒険のヒント', onClick: () => this.openAdventureHint() },
         { label: '👂 鳴き声観察', onClick: () => this.startBirdwatching() },
         { label: '📒 発見手帳', onClick: () => this.openDiscoveries() },
-        { label: '🐦 鳥かご・装備', onClick: () => this.openPartyMenu() },
+        { label: '⚔ そうび（武器/防具/アクセ）', onClick: () => this.openEquipMenu() },
+        { label: '🐦 パーティ・作戦', onClick: () => this.openPartyMenu() },
         { label: '🎒 どうぐ・素材', onClick: () => this.openInventoryMenu() },
         { label: '📜 クエスト・図鑑', onClick: () => this.openDex() },
         { label: '💾 セーブ', onClick: () => this.quickSave() },
@@ -238,7 +291,8 @@ class ToriQuestGame {
         `迷ったときや困ったときは、いつでも下のボタンを使おう！\n` +
         `・💡 冒険のヒント：今どこへ行けばいいか方角つきで案内！\n` +
         `・🌳 止まり木で休む：夜に眠くなったり体力が減ったら全回復＆朝にできる！\n` +
-        `・🌬 水色の気流マス：大空滑空で「空の発見」やどんぐり・羽を集められるよ！`
+        `・⚔ そうび＆🏪 売店：巣やワールドマップで武器・防具・アクセを買って自由に装備できるよ！\n` +
+        `・🐦 仲間づくり：最初は1羽旅だけど、色々な山をクリアしていくとたまに頼もしい野鳥が仲間になってくれるよ！`
       );
       this.ui.setCommands([
         { label: '🪽 さあ、円山の冒険へ出発！', onClick: () => this.enterExploreUi('まずは円山の森を探索して、北の山頂「BOSS!」を目指そう！（困ったら「💡 冒険のヒント」を押してね）') }
@@ -277,9 +331,9 @@ class ToriQuestGame {
   openVersionInfo(fromTitle = false) {
     this.ui.setMessage(
       '【🏷 バージョン情報】\n' +
-      '・現在のバージョン：とりクエスト v1.5.1 (Build 1.5.1)\n' +
-      '・セーブデータ形式：v1.5.1（v0.1〜v1.5からの自動引き継ぎ対応）\n' +
-      '・最近の更新：v1.5.1 起動修正＆スマホ十字キー直下配置＆序盤3段階チュートリアル / v1.4.2 バージョン表示 / v1.4.1 止まり木休憩＆冒険のヒント / v1.4 どんぐり通貨・戦闘の間合い＆効果音・滑空＆ご来光ガイド / v1.3 敵バランス・勝利画面・ボス可視化\n' +
+      '・現在のバージョン：とりクエスト v1.6.0 (Build 1.6.0)\n' +
+      '・セーブデータ形式：v1.6.0（v0.1〜v1.5.1からの自動引き継ぎ対応）\n' +
+      '・最近の更新：v1.6.0 ドット絵マップ刷新＆武器・防具・アクセ全30種＆DQ風そうび/商店＆1羽スタート・山クリアでたまに仲間加入＆最初の鳥選びヒント / v1.5.1 起動修正＆十字キー改善 / v1.4 どんぐり通貨＆戦闘演出\n' +
       '※更新後に古い番号が出る場合は、ブラウザを再読み込みしてください。'
     );
     this.ui.setCommands([
@@ -821,16 +875,19 @@ class ToriQuestGame {
           unlock('rishirizan');
         }
         SaveManager.save(this.state);
-        this.enterExploreUi(ev.postText);
+        this.tryPostClearRecruit(this.state.currentMountainId, ev.postText);
       });
     }
   }
 
   openBaseMenu(isHut, introText) {
     this.ui.setMessage(introText);
-    const btns = [{ label: '🔨 素材クラフト', onClick: () => this.openCraftMenu(isHut) }];
-    if (isHut) btns.push({ label: '🏪 避難小屋の売店', onClick: () => this.openHutShop('避難小屋の売店へようこそ！') });
-    btns.push({ label: '↩ 探索に戻る', onClick: () => this.enterExploreUi('準備万端！出発しよう。') });
+    const btns = [
+      { label: '🏪 どんぐり商店（武器・防具・アクセ・道具）', onClick: () => this.openShopMenu(isHut ? 'hut' : 'nest') },
+      { label: '⚔ そうびを変更する', onClick: () => this.openEquipMenu() },
+      { label: '🔨 素材クラフト', onClick: () => this.openCraftMenu(isHut) },
+      { label: '↩ 探索に戻る', onClick: () => this.enterExploreUi('準備万端！出発しよう。') }
+    ];
     this.ui.setCommands(btns);
   }
 
@@ -877,7 +934,7 @@ class ToriQuestGame {
 
   startBattle(bossId = null, onVictory = null) {
     const map = this.state.currentMap;
-    const enemies = spawnEnemyGroup(map.encounters, this.db.monsters, bossId);
+    const enemies = spawnEnemyGroup(map.encounters, this.db.monsters, bossId, this.state.party.length);
     this.battle = { enemies, bossId, onVictory, comboCount: 0, phase: 'active', resultBanner: '', resultSub: '', onConfirmResult: null };
     this.audio.playBgm(bossId ? 'boss' : 'battle');
     this.promptPlayerBattleCommand(`${enemies.map((e) => e.displayName).join('、')} があらわれた！`);
@@ -1013,6 +1070,7 @@ class ToriQuestGame {
           else if (it.effect === 'heal_mp') bird.mp = Math.min(bird.maxMp, bird.mp + it.power);
           else if (it.effect === 'cure_status') bird.status = null;
           else if (it.effect === 'cure_cold_heal') { bird.status = null; bird.hp = Math.min(bird.maxHp, bird.hp + it.power); }
+          else if (it.effect === 'heal_all_hp') { this.state.party.forEach((p) => { if (p.hp > 0) p.hp = Math.min(p.maxHp, p.hp + it.power); }); }
           logs.push(`${bird.name}は${it.name}を使った！`);
         } else if (action.type === 'skill') {
           const sk = action.skill;
@@ -1100,7 +1158,7 @@ class ToriQuestGame {
         const pinchBonus = target.hp > 0 && target.hp <= target.maxHp * 0.25 ? 25 : 10;
         this.state.bondGauge = Math.min(100, this.state.bondGauge + pinchBonus);
         logs.push(`${enemy.displayName}の攻撃！${target.name}に${dmg}ダメージ！`);
-        if (enemy.ailment && !target.status && !target.defending && Math.random() < enemy.ailment.chance) {
+        if (enemy.ailment && !target.status && !target.defending && !(tStats.statusResists && tStats.statusResists.has(enemy.ailment.type)) && Math.random() < enemy.ailment.chance) {
           target.status = enemy.ailment.type;
           logs.push(`${enemy.ailment.msg}${target.name}は『${STATUS_LABELS[enemy.ailment.type]}』になった！`);
         }
@@ -1180,19 +1238,272 @@ class ToriQuestGame {
     this.promptPlayerBattleCommand(logs.slice(-4).join('\n'));
   }
 
-  openPartyMenu() {
-    const hero = this.state.party[0];
-    const gearNames = this.state.ownedGear.map((gid) => {
-      const it = this.db.items.weapons.find((x) => x.id === gid) || this.db.items.armors.find((x) => x.id === gid) || this.db.items.accessories.find((x) => x.id === gid);
-      return it ? it.name : gid;
+  getGearById(gid) {
+    return this.db.items.weapons.find((x) => x.id === gid)
+      || this.db.items.armors.find((x) => x.id === gid)
+      || this.db.items.accessories.find((x) => x.id === gid)
+      || null;
+  }
+
+  getGearSlot(gid) {
+    if (this.db.items.weapons.some((x) => x.id === gid)) return 'weapon';
+    if (this.db.items.armors.some((x) => x.id === gid)) return 'armor';
+    if (this.db.items.accessories.some((x) => x.id === gid)) return 'accessory';
+    return null;
+  }
+
+  formatGearBonus(item) {
+    if (!item) return 'なし';
+    const parts = [];
+    if (item.atk) parts.push(`攻+${item.atk}`);
+    if (item.def) parts.push(`守+${item.def}`);
+    if (item.spd) parts.push(`速+${item.spd}`);
+    if (item.mag) parts.push(`魔+${item.mag}`);
+    if (item.hpBonus) parts.push(`HP+${item.hpBonus}`);
+    if (item.mpBonus) parts.push(`MP+${item.mpBonus}`);
+    if (item.resist?.length) parts.push('天候耐性');
+    if (item.resistStatus?.length) parts.push('異常耐性');
+    return parts.length ? parts.join(' ') : '';
+  }
+
+  openEquipMenu(selectedIdx = null) {
+    if (selectedIdx === null && this.state.party.length === 1) {
+      this.openBirdEquipDetail(0);
+      return;
+    }
+    if (selectedIdx !== null) {
+      this.openBirdEquipDetail(selectedIdx);
+      return;
+    }
+    const lines = this.state.party.map((b) => {
+      const w = this.getGearById(b.equip?.weapon)?.name || 'なし';
+      const a = this.getGearById(b.equip?.armor)?.name || 'なし';
+      const ac = this.getGearById(b.equip?.accessory)?.name || 'なし';
+      return `・${b.name}：武[${w}] 防[${a}] 飾[${ac}]`;
     });
-    this.ui.setMessage(`【パーティ＆鳥かご】前衛:${this.state.party.length}/4羽 / 鳥かご:${this.state.cage.length}羽\n所持装備: ${gearNames.length ? gearNames.join('、') : 'なし'}`);
+    this.ui.setMessage(`【⚔ そうび】だれ の そうび を 変えますか？（ふくろ内の装備: ${this.state.ownedGear.length}個）\n${lines.join('\n')}`);
+    const btns = this.state.party.map((b, i) => ({
+      label: `🐦 ${b.name}（Lv.${b.level}）`,
+      onClick: () => this.openBirdEquipDetail(i)
+    }));
+    btns.push({ label: '↩ もどる', onClick: () => this.enterExploreUi('冒険に戻ります。') });
+    this.ui.setCommands(btns);
+  }
+
+  openBirdEquipDetail(birdIdx) {
+    const bird = this.state.party[birdIdx];
+    if (!bird) { this.enterExploreUi(); return; }
+    const st = getEffectiveStats(bird, this.db.items, [], 'clear', this.state.sunriseBuff);
+    const w = this.getGearById(bird.equip?.weapon);
+    const a = this.getGearById(bird.equip?.armor);
+    const ac = this.getGearById(bird.equip?.accessory);
+    this.ui.setMessage(
+      `【⚔ ${bird.name} のそうび】攻:${st.atk} / 守:${st.def} / 速:${st.spd} / 魔:${st.mag}\n` +
+      `🗡 武器：${w ? `${w.name}（${this.formatGearBonus(w)}）` : 'なし'}\n` +
+      `🛡 防具：${a ? `${a.name}（${this.formatGearBonus(a)}）` : 'なし'}\n` +
+      `💍 アクセ：${ac ? `${ac.name}（${this.formatGearBonus(ac)}）` : 'なし'}`
+    );
     const btns = [
-      { label: '🪺 渡り鳥の仲間を呼ぶ（全18羽）', onClick: () => this.openBirdRosterCall() }
+      { label: '🗡 武器をかえる', onClick: () => this.openEquipSlotPicker(birdIdx, 'weapon') },
+      { label: '🛡 防具をかえる', onClick: () => this.openEquipSlotPicker(birdIdx, 'armor') },
+      { label: '💍 アクセサリーをかえる', onClick: () => this.openEquipSlotPicker(birdIdx, 'accessory') },
+      { label: '✨ おすすめ一括そうび', onClick: () => this.autoEquipBest(birdIdx) }
     ];
+    if (this.state.party.length > 1) {
+      btns.push({ label: '↩ 仲間の選択へ', onClick: () => this.openEquipMenu() });
+    }
+    btns.push({ label: '↩ 探索に戻る', onClick: () => this.enterExploreUi('装備を整えた！') });
+    this.ui.setCommands(btns);
+  }
+
+  equipItemToBird(bird, slot, newGearId) {
+    const prevId = bird.equip?.[slot] || null;
+    if (newGearId) {
+      const bagIdx = this.state.ownedGear.indexOf(newGearId);
+      if (bagIdx !== -1) this.state.ownedGear.splice(bagIdx, 1);
+    }
+    if (prevId) this.state.ownedGear.push(prevId);
+    bird.equip[slot] = newGearId;
+  }
+
+  autoEquipBest(birdIdx) {
+    const bird = this.state.party[birdIdx];
+    const score = (it, slot) => {
+      if (!it) return -1;
+      if (slot === 'weapon') return (it.atk || 0) * 2 + (it.mag || 0) + (it.spd || 0) + (it.def || 0);
+      if (slot === 'armor') return (it.def || 0) * 2 + (it.hpBonus || 0) * 0.5 + (it.resist?.length || 0) * 4 + (it.mag || 0);
+      return (it.atk || 0) + (it.def || 0) + (it.spd || 0) + (it.mag || 0) + (it.hpBonus || 0) * 0.4 + (it.mpBonus || 0) * 0.4 + (it.resistStatus?.length || 0) * 3;
+    };
+    ['weapon', 'armor', 'accessory'].forEach((slot) => {
+      const cur = this.getGearById(bird.equip?.[slot]);
+      let bestId = null;
+      let bestScore = score(cur, slot);
+      for (const gid of this.state.ownedGear) {
+        if (this.getGearSlot(gid) !== slot) continue;
+        const it = this.getGearById(gid);
+        const s = score(it, slot);
+        if (s > bestScore) { bestScore = s; bestId = gid; }
+      }
+      if (bestId) this.equipItemToBird(bird, slot, bestId);
+    });
+    this.audio.playSfx('levelup');
+    this.openBirdEquipDetail(birdIdx);
+  }
+
+  openEquipSlotPicker(birdIdx, slot) {
+    const bird = this.state.party[birdIdx];
+    const slotLabel = slot === 'weapon' ? '武器' : slot === 'armor' ? '防具' : 'アクセサリー';
+    const curStats = getEffectiveStats(bird, this.db.items, [], 'clear', this.state.sunriseBuff);
+    const matching = [...new Set(this.state.ownedGear.filter((gid) => this.getGearSlot(gid) === slot))];
+    this.ui.setMessage(
+      `【${bird.name} の ${slotLabel} を選ぶ】\n` +
+      (matching.length ? 'ふくろから装備するアイテムを選んでね（カッコ内は能力変化）！' : `ふくろに装備できる${slotLabel}がありません。「🏪 どんぐり商店」や宝箱で手に入れよう！`)
+    );
+    const btns = matching.map((gid) => {
+      const it = this.getGearById(gid);
+      const count = this.state.ownedGear.filter((x) => x === gid).length;
+      const previewBird = { ...bird, equip: { ...bird.equip, [slot]: gid } };
+      const nextStats = getEffectiveStats(previewBird, this.db.items, [], 'clear', this.state.sunriseBuff);
+      const diffs = [];
+      if (nextStats.atk !== curStats.atk) diffs.push(`攻${curStats.atk}→${nextStats.atk}`);
+      if (nextStats.def !== curStats.def) diffs.push(`守${curStats.def}→${nextStats.def}`);
+      if (nextStats.spd !== curStats.spd) diffs.push(`速${curStats.spd}→${nextStats.spd}`);
+      if (nextStats.mag !== curStats.mag) diffs.push(`魔${curStats.mag}→${nextStats.mag}`);
+      return {
+        label: `${it.name}${count > 1 ? ` x${count}` : ''} [${diffs.join(' ') || this.formatGearBonus(it)}]`,
+        onClick: () => {
+          this.equipItemToBird(bird, slot, gid);
+          this.audio.playSfx('chirp');
+          this.openBirdEquipDetail(birdIdx);
+        }
+      };
+    });
+    if (bird.equip?.[slot]) {
+      btns.push({
+        label: `❌ ${slotLabel}をはずす`,
+        onClick: () => {
+          this.equipItemToBird(bird, slot, null);
+          this.audio.playSfx('step');
+          this.openBirdEquipDetail(birdIdx);
+        }
+      });
+    }
+    btns.push({ label: '↩ もどる', onClick: () => this.openBirdEquipDetail(birdIdx) });
+    this.ui.setCommands(btns);
+  }
+
+  getShopTier() {
+    const cleared = this.state.worldNodes.filter((n) => n.cleared).length;
+    if (cleared >= 6) return 4;
+    if (cleared >= 4) return 3;
+    if (cleared >= 2) return 2;
+    if (cleared >= 1) return 1;
+    return 0;
+  }
+
+  openShopMenu(origin = 'world', feedback = '') {
+    const tier = this.getShopTier();
+    const intro = feedback || 'いらっしゃい！どんぐりで武器・防具・アクセサリーや道具を自由にそろえられるよ！';
+    this.ui.setMessage(`【🏪 どんぐり商店（品ぞろえLv.${tier + 1}）】\n${intro}\n所持どんぐり：🌰 ${this.state.gold}どんぐり`);
+    this.ui.setCommands([
+      { label: '🗡 武器を買う', onClick: () => this.openShopCategory(origin, 'weapons') },
+      { label: '🛡 防具を買う', onClick: () => this.openShopCategory(origin, 'armors') },
+      { label: '💍 アクセサリーを買う', onClick: () => this.openShopCategory(origin, 'accessories') },
+      { label: '🎒 どうぐを買う', onClick: () => this.openShopCategory(origin, 'consumables') },
+      { label: '💰 ふくろの装備を売る', onClick: () => this.openShopSell(origin) },
+      { label: '⚔ 買った装備をすぐ着ける', onClick: () => this.openEquipMenu() },
+      { label: '↩ 店を出る', onClick: () => (origin === 'world' ? this.enterExploreUi('またのお越しを！') : this.openBaseMenu(origin === 'hut', 'またいつでも寄ってね！')) }
+    ]);
+  }
+
+  openShopCategory(origin, cat, feedback = '') {
+    const tier = this.getShopTier();
+    const titles = { weapons: '🗡 武器コーナー', armors: '🛡 防具コーナー', accessories: '💍 アクセサリーコーナー', consumables: '🎒 どうぐコーナー' };
+    const list = (this.db.items[cat] || []).filter((it) => it.price > 0 && (it.tier ?? 0) <= tier);
+    this.ui.setMessage(
+      `【${titles[cat]}】所持：🌰 ${this.state.gold}どんぐり（山をクリアするとさらに強い装備が入荷！）\n${feedback || '買いたいものを選んでね！'}`
+    );
+    const btns = list.map((it) => {
+      const statStr = cat === 'consumables' ? it.desc : this.formatGearBonus(it);
+      return {
+        label: `${it.name} (${it.price}🌰) ${statStr}`,
+        disabled: this.state.gold < it.price,
+        onClick: () => {
+          this.state.gold -= it.price;
+          if (cat === 'consumables') this.state.inventory[it.id] = (this.state.inventory[it.id] || 0) + 1;
+          else this.state.ownedGear.push(it.id);
+          this.audio.playSfx('chirp');
+          this.openShopCategory(origin, cat, `✅『${it.name}』を買った！（「⚔ そうび」から着けられるよ）`);
+        }
+      };
+    });
+    btns.push({ label: '↩ 売場メニューへ', onClick: () => this.openShopMenu(origin) });
+    this.ui.setCommands(btns);
+  }
+
+  openShopSell(origin, feedback = '') {
+    const unique = [...new Set(this.state.ownedGear)];
+    this.ui.setMessage(`【💰 装備の売却】所持：🌰 ${this.state.gold}どんぐり\n${feedback || (unique.length ? 'ふくろに入っている不要な装備を半額で買い取るよ！' : '売れる装備がふくろにありません。')}`);
+    const btns = unique.map((gid) => {
+      const it = this.getGearById(gid);
+      if (!it || !it.price) return null;
+      const sellPrice = Math.max(10, Math.floor(it.price / 2));
+      return {
+        label: `${it.name} を売る（+${sellPrice}🌰）`,
+        onClick: () => {
+          const idx = this.state.ownedGear.indexOf(gid);
+          if (idx !== -1) this.state.ownedGear.splice(idx, 1);
+          this.state.gold += sellPrice;
+          this.audio.playSfx('chirp');
+          this.openShopSell(origin, `『${it.name}』を ${sellPrice}どんぐりで売った！`);
+        }
+      };
+    }).filter(Boolean);
+    btns.push({ label: '↩ 売場メニューへ', onClick: () => this.openShopMenu(origin) });
+    this.ui.setCommands(btns);
+  }
+
+  openPartyMenu() {
+    const pCount = this.state.party.length;
+    const hasHealer = this.state.party.some((b) => (b.skills || []).some((s) => this.db.skills.skills[s]?.type?.includes('heal')));
+    let partyHint = '';
+    if (pCount === 1) {
+      partyHint = '💡ヒント：いまは1羽旅！装備を整えつつ色々な山をクリアしていくと、たまに頼もしい野鳥が仲間になってくれるよ！';
+    } else if (!hasHealer) {
+      partyHint = '💡ヒント：回復役がいると高山の連戦が安心！羊蹄山クリアで仲間にできる『シマエナガ』がおすすめだよ！';
+    } else {
+      partyHint = '💡ヒント：攻め役＋回復役のバランスがバッチリ！仲間の「作戦」を変えるとさらに戦いやすくなるよ！';
+    }
+    const membersLine = this.state.party.map((b, i) => `${i === 0 ? '★先頭' : `${i + 1}番目`}:${b.name}(${b.role} / 作戦:${TACTIC_LABELS[b.tactic || 'aggressive']})`).join('\n');
+    this.ui.setMessage(`【🐦 パーティ＆作戦】前衛:${pCount}/4羽 / 鳥かご待機:${this.state.cage.length}羽\n${partyHint}\n${membersLine}`);
+    const btns = [
+      { label: '⚔ そうびを変更する', onClick: () => this.openEquipMenu() }
+    ];
+    this.state.party.forEach((b, idx) => {
+      if (idx > 0) {
+        btns.push({
+          label: `🎯 ${b.name}の作戦変更（今:${TACTIC_LABELS[b.tactic || 'aggressive']}）`,
+          onClick: () => {
+            const order = ['aggressive', 'heal', 'no_mp'];
+            b.tactic = order[(order.indexOf(b.tactic || 'aggressive') + 1) % order.length];
+            this.audio.playSfx('chirp');
+            this.openPartyMenu();
+          }
+        });
+        btns.push({
+          label: `👑 ${b.name}を先頭にする`,
+          onClick: () => {
+            const picked = this.state.party.splice(idx, 1)[0];
+            this.state.party.unshift(picked);
+            this.audio.playSfx('chirp');
+            this.openPartyMenu();
+          }
+        });
+      }
+    });
     this.state.cage.forEach((cb, idx) => {
       btns.push({
-        label: `🔄 ${cb.name} を前衛へ`,
+        label: `🔄 ${cb.name}（${cb.role}）を前衛へ`,
         onClick: () => {
           if (this.state.party.length < 4) {
             this.state.party.push(this.state.cage.splice(idx, 1)[0]);
@@ -1206,40 +1517,69 @@ class ToriQuestGame {
         }
       });
     });
-    this.state.ownedGear.forEach((gid) => {
-      const w = this.db.items.weapons.find((x) => x.id === gid);
-      const a = this.db.items.armors.find((x) => x.id === gid);
-      const ac = this.db.items.accessories.find((x) => x.id === gid);
-      const item = w || a || ac;
-      const slot = w ? 'weapon' : a ? 'armor' : 'accessory';
-      if (item) {
-        btns.push({
-          label: `${hero.name}に${item.name}を装備`,
-          onClick: () => { hero.equip[slot] = item.id; this.audio.playSfx('chirp'); this.openPartyMenu(); }
-        });
-      }
-    });
     btns.push({ label: '↩ もどる', onClick: () => this.enterExploreUi('冒険に戻ります。') });
     this.ui.setCommands(btns);
   }
 
-  openBirdRosterCall() {
+  tryPostClearRecruit(mountainId, clearPostText) {
     const ownedIds = new Set([...this.state.party.map((b) => b.id), ...this.state.cage.map((b) => b.id)]);
-    const available = this.db.birds.companions.filter((c) => !ownedIds.has(c.id));
-    this.ui.setMessage(`【渡り鳥の集い（全18羽ロスター）】\nまだ仲間になっていない野鳥・インコを呼んでパーティや鳥かごに加えられます（残り${available.length}羽）`);
-    const btns = available.slice(0, 6).map((c) => ({
-      label: `🐦 ${c.name}（${c.role}）`,
-      onClick: () => {
-        const nb = this.createBirdInstance(c);
-        if (this.state.party.length < 4) this.state.party.push(nb); else this.state.cage.push(nb);
-        if (!this.state.dex.includes(c.id)) this.state.dex.push(c.id);
-        this.audio.playSfx('levelup');
-        this.showBubble(`${c.name}が仲間に！`);
-        this.openPartyMenu();
+    let candidate = null;
+    let roleHint = '';
+
+    // 1. Key milestone mountains invite signature companions (not every mountain!)
+    const milestone = MILESTONE_RECRUITS[mountainId];
+    if (milestone && !ownedIds.has(milestone.id)) {
+      candidate = this.db.birds.companions.find((c) => c.id === milestone.id) || null;
+      roleHint = milestone.hint;
+    } else if (mountainId !== 'maruyama') {
+      // 2. Other mountains: occasional 35% chance for a wild bird to admire your flight & offer to join!
+      const pool = this.db.birds.companions.filter((c) => !ownedIds.has(c.id));
+      if (pool.length > 0 && Math.random() < 0.35) {
+        candidate = pool[Math.floor(Math.random() * pool.length)];
+        roleHint = `${candidate.bio}（役割：${candidate.role}）`;
       }
-    }));
-    btns.push({ label: '↩ もどる', onClick: () => this.openPartyMenu() });
-    this.ui.setCommands(btns);
+    }
+
+    if (!candidate) {
+      this.enterExploreUi(clearPostText);
+      return;
+    }
+
+    this.audio.playSfx('levelup');
+    this.ui.renderHud(this.state);
+    this.ui.setMessage(
+      `${clearPostText}\n\n` +
+      `✨【仲間イベント！】『${candidate.name}（${candidate.role}）』が あなたの戦いに感動して 仲間になりたそうに こちらを見ている！\n` +
+      `💡ヒント：${roleHint}`
+    );
+    this.ui.setCommands([
+      {
+        label: `🤝 ${candidate.name} を仲間にする！`,
+        onClick: () => {
+          const nb = this.createBirdInstance(candidate);
+          // Match new companion level gently near hero level so they're immediately useful!
+          const targetLv = Math.max(1, (this.state.party[0]?.level || 1) - 1);
+          while (nb.level < targetLv) {
+            nb.level++;
+            nb.maxHp += nb.growth.hp; nb.hp = nb.maxHp;
+            nb.maxMp += nb.growth.mp; nb.mp = nb.maxMp;
+            nb.atk += nb.growth.atk; nb.def += nb.growth.def;
+            nb.spd += nb.growth.spd; nb.mag += nb.growth.mag;
+          }
+          const toFront = this.state.party.length < 4;
+          if (toFront) this.state.party.push(nb); else this.state.cage.push(nb);
+          if (!this.state.dex.includes(candidate.id)) this.state.dex.push(candidate.id);
+          SaveManager.save(this.state);
+          this.audio.playSfx('levelup');
+          this.showBubble(`${candidate.name}が仲間に！`);
+          this.enterExploreUi(`🎉 ${candidate.name}（Lv.${nb.level}）が仲間に加わった！${toFront ? '（パーティの前衛に参加！）' : '（鳥かごで待機中。「🐦 パーティ・作戦」から交代できるよ！）'}`);
+        }
+      },
+      {
+        label: '👋 今回は見送る（今のメンバーで進む）',
+        onClick: () => this.enterExploreUi(`${candidate.name} は応援のさえずりを残して空へ飛び立った！また別の山で出会えるかも！`)
+      }
+    ]);
   }
 
   openInventoryMenu() {
@@ -1275,7 +1615,7 @@ class ToriQuestGame {
     if (this.glide) return;
     SaveManager.save(this.state);
     this.audio.playSfx('heal');
-    this.ui.setMessage('冒険の書（v1.5.1）に記録しました！');
+    this.ui.setMessage('冒険の書（v1.6.0）に記録しました！');
     this.ui.setCommands([
       { label: '⬇ JSONセーブ書き出し', onClick: () => SaveManager.exportJson(this.state) },
       { label: '↩ もどる', onClick: () => this.enterExploreUi('冒険を再開します。') }

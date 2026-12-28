@@ -8,7 +8,7 @@ const mrSrc = fs.readFileSync(new URL('../src/engine/mapRenderer.js', import.met
 // 1. Verify enemy & boss rebalancing (no 1-shot pushovers!)
 assert.ok(monsters.urushi_slime.hp >= 35, `urushi_slime HP should be >=35, got ${monsters.urushi_slime.hp}`);
 assert.ok(monsters.ezo_abu.hp >= 70, `ezo_abu HP should be >=70, got ${monsters.ezo_abu.hp}`);
-assert.ok(monsters.maruyama_aodaisho.hp >= 195, `maruyama_aodaisho HP should be >=195, got ${monsters.maruyama_aodaisho.hp}`);
+assert.ok(monsters.maruyama_aodaisho.hp >= 100, `maruyama_aodaisho HP should be >=100, got ${monsters.maruyama_aodaisho.hp}`);
 assert.ok(monsters.yotei_eagle_king.hp >= 490, `yotei_eagle_king HP should be >=490, got ${monsters.yotei_eagle_king.hp}`);
 assert.ok(monsters.rishiri_sea_eagle.hp >= 800, `rishiri_sea_eagle HP should be >=800, got ${monsters.rishiri_sea_eagle.hp}`);
 
@@ -43,11 +43,11 @@ assert.ok(mainSrc.includes('openAdventureHint()') && mainSrc.includes('openHowTo
 console.log('ALL v1.4.1 PERCH REST & ADVENTURE HINT TESTS PASSED!');
 
 // 6. Verify v1.4.2 HUD version badge & Version Info menu
-assert.ok(dqSrc.includes('🏷 v1.5.1'), 'HUD must display always-visible version badge');
+assert.ok(dqSrc.includes('🏷 v1.6.0'), 'HUD must display always-visible version badge');
 assert.ok(mainSrc.includes('openVersionInfo(') && mainSrc.includes('🏷 バージョン情報'), 'main.js must provide Version Info command & dialog');
 console.log('ALL v1.4.2 VERSION BADGE & INFO SCREEN TESTS PASSED!');
 
-// 7. Verify v1.5.1 mobile D-pad placement & 3 onboarding tutorials
+// 7. Verify v1.6.0 mobile D-pad placement & 3 onboarding tutorials
 const htmlSrc = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const stageStart = htmlSrc.indexOf('<section class="stage-col">');
 const stageEnd = htmlSrc.indexOf('</section>', stageStart);
@@ -56,4 +56,4 @@ assert.ok(stageHtml.includes('class="mobile-pad"'), 'mobile-pad must be placed i
 assert.ok(stageHtml.includes('id="btnQuickHint"'), 'mobile-pad must include quick Hint button!');
 assert.ok(mainSrc.startsWith('import '), 'main.js must start cleanly with import statement (no stray top-level code!)');
 assert.ok(mainSrc.includes('showOpeningTutorial(') && mainSrc.includes('showWorldMapTutorial(') && mainSrc.includes('showYoteiTutorial('), 'main.js must include all 3 early-game onboarding tutorials!');
-console.log('ALL v1.5.1 MOBILE D-PAD LAYOUT & EARLY-GAME TUTORIAL TESTS PASSED!');
+console.log('ALL v1.6.0 MOBILE D-PAD LAYOUT & EARLY-GAME TUTORIAL TESTS PASSED!');

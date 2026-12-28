@@ -31,20 +31,45 @@ export function getEffectiveStats(bird, itemsDb, envList = [], weather = 'clear'
   let def = Math.floor(bird.def * bondBonus);
   let spd = Math.floor(bird.spd * bondBonus);
   let mag = Math.floor(bird.mag * bondBonus);
+  let hpBonus = 0;
+  let mpBonus = 0;
   const resists = new Set();
+  const statusResists = new Set();
 
   if (bird.equip?.weapon) {
     const w = itemsDb.weapons.find((x) => x.id === bird.equip.weapon);
-    if (w) atk += w.atk || 0;
+    if (w) {
+      atk += w.atk || 0;
+      def += w.def || 0;
+      spd += w.spd || 0;
+      mag += w.mag || 0;
+      hpBonus += w.hpBonus || 0;
+      mpBonus += w.mpBonus || 0;
+    }
   }
   if (bird.equip?.armor) {
     const a = itemsDb.armors.find((x) => x.id === bird.equip.armor);
-    if (a) { def += a.def || 0; (a.resist || []).forEach((r) => resists.add(r)); }
+    if (a) {
+      atk += a.atk || 0;
+      def += a.def || 0;
+      spd += a.spd || 0;
+      mag += a.mag || 0;
+      hpBonus += a.hpBonus || 0;
+      mpBonus += a.mpBonus || 0;
+      (a.resist || []).forEach((r) => resists.add(r));
+    }
   }
   if (bird.equip?.accessory) {
     const ac = itemsDb.accessories.find((x) => x.id === bird.equip.accessory);
     if (ac) {
-      atk += ac.atk || 0; def += ac.def || 0; spd += ac.spd || 0; mag += ac.mag || 0;
+      atk += ac.atk || 0;
+      def += ac.def || 0;
+      spd += ac.spd || 0;
+      mag += ac.mag || 0;
+      hpBonus += ac.hpBonus || 0;
+      mpBonus += ac.mpBonus || 0;
+      (ac.resist || []).forEach((r) => resists.add(r));
+      (ac.resistStatus || []).forEach((r) => statusResists.add(r));
     }
   }
   if (sunriseBuff) {
@@ -68,15 +93,25 @@ export function getEffectiveStats(bird, itemsDb, envList = [], weather = 'clear'
   if (bird.atkBuff) atk = Math.floor(atk * bird.atkBuff);
   if (bird.spdBuff) spd = Math.floor(spd * bird.spdBuff);
 
-  return { atk, def, spd, mag, envDebuff };
+  return {
+    atk, def, spd, mag,
+    hpBonus, mpBonus,
+    maxHp: (bird.maxHp || 25) + hpBonus,
+    maxMp: (bird.maxMp || 10) + mpBonus,
+    envDebuff,
+    statusResists
+  };
 }
 
-export function spawnEnemyGroup(poolIds, monstersDb, forcedBossId = null) {
+export function spawnEnemyGroup(poolIds, monstersDb, forcedBossId = null, partySize = 2) {
   if (forcedBossId) {
     const b = monstersDb[forcedBossId];
     return [{ ...b, maxHp: b.hp, displayName: b.name, charging: false, uid: 'boss_0' }];
   }
-  const count = 1 + Math.floor(Math.random() * 3);
+  // Solo players face 1-2 enemies (70% 1, 30% 2) so 1-bird exploration feels great!
+  const count = partySize <= 1
+    ? (Math.random() < 0.72 ? 1 : 2)
+    : (1 + Math.floor(Math.random() * 3));
   const group = [];
   const counts = {};
   for (let i = 0; i < count; i++) {

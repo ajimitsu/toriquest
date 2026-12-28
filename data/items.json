@@ -4,14 +4,25 @@
       "id": "yakuso",
       "name": "やくそう",
       "price": 12,
+      "tier": 0,
       "effect": "heal_hp",
-      "power": 35,
-      "desc": "味方1羽のHPを35回復。"
+      "power": 38,
+      "desc": "味方1羽のHPを38回復。"
+    },
+    {
+      "id": "high_yakuso",
+      "name": "上やくそう",
+      "price": 36,
+      "tier": 1,
+      "effect": "heal_hp",
+      "power": 95,
+      "desc": "高山の薬草。味方1羽のHPを95回復！"
     },
     {
       "id": "dokukeshi",
       "name": "どくけしそう",
       "price": 15,
+      "tier": 0,
       "effect": "cure_status",
       "status": [
         "poison",
@@ -23,6 +34,7 @@
       "id": "mangetsuso",
       "name": "まんげつそう",
       "price": 20,
+      "tier": 1,
       "effect": "cure_status",
       "status": [
         "paralyze",
@@ -34,17 +46,28 @@
       "id": "kokemomo",
       "name": "こけももジュース",
       "price": 35,
+      "tier": 0,
       "effect": "heal_mp",
-      "power": 20,
-      "desc": "羊蹄山名物。味方1羽のMPを20回復。"
+      "power": 24,
+      "desc": "羊蹄山名物。味方1羽のMPを24回復。"
     },
     {
       "id": "warm_honey",
       "name": "あたたかハチミツ",
       "price": 28,
+      "tier": 1,
       "effect": "cure_cold_heal",
-      "power": 40,
-      "desc": "こごえを治しHPを40回復。"
+      "power": 48,
+      "desc": "こごえを治しHPを48回復。"
+    },
+    {
+      "id": "marimo_drop",
+      "name": "まりもドロップ",
+      "price": 85,
+      "tier": 2,
+      "effect": "heal_all_hp",
+      "power": 75,
+      "desc": "阿寒の秘薬。パーティ全員のHPを75回復！"
     }
   ],
   "weapons": [
@@ -52,22 +75,89 @@
       "id": "twig_beak",
       "name": "小枝のくちばし",
       "price": 30,
+      "tier": 0,
       "atk": 5,
-      "desc": "初心者向けの丈夫な小枝。"
+      "desc": "初心者向けの丈夫な小枝。まず最初に揃えたい1本！"
+    },
+    {
+      "id": "birch_beak",
+      "name": "シラカバの細枝",
+      "price": 55,
+      "tier": 0,
+      "atk": 8,
+      "spd": 2,
+      "desc": "軽くてしなやかな白樺の枝。攻撃+8、素早さ+2。"
     },
     {
       "id": "obsidian_claw",
       "name": "黒曜石のツメ",
-      "price": 85,
-      "atk": 10,
-      "desc": "北海道産の黒曜石を磨いた鋭いツメ。"
+      "price": 90,
+      "tier": 1,
+      "atk": 12,
+      "desc": "北海道産の黒曜石を磨いた鋭いツメ。攻撃+12。"
+    },
+    {
+      "id": "stream_stone_beak",
+      "name": "沢石のくちばし",
+      "price": 125,
+      "tier": 1,
+      "atk": 14,
+      "mag": 4,
+      "desc": "清流で磨かれた石のくちばし。攻撃+14、魔力+4。"
     },
     {
       "id": "haimatsu_spear",
       "name": "ハイマツの槍",
-      "price": 160,
-      "atk": 16,
-      "desc": "高山帯の硬いハイマツで作った武器。"
+      "price": 165,
+      "tier": 2,
+      "atk": 18,
+      "desc": "高山帯の硬いハイマツで作った武器。攻撃+18。"
+    },
+    {
+      "id": "deer_antler_claw",
+      "name": "蝦夷鹿の角ツメ",
+      "price": 215,
+      "tier": 2,
+      "atk": 22,
+      "def": 3,
+      "desc": "立派なエゾシカの角を削った武具。攻撃+22、防御+3。"
+    },
+    {
+      "id": "volcanic_claw",
+      "name": "火山灰の黒ツメ",
+      "price": 265,
+      "tier": 3,
+      "atk": 26,
+      "mag": 6,
+      "desc": "十勝岳の熱を帯びた黒いツメ。攻撃+26、魔力+6。"
+    },
+    {
+      "id": "icicle_beak",
+      "name": "氷柱のくちばし",
+      "price": 310,
+      "tier": 3,
+      "atk": 29,
+      "spd": 5,
+      "desc": "厳冬期の透き通る氷柱武器。攻撃+29、素早さ+5。"
+    },
+    {
+      "id": "driftwood_spear",
+      "name": "知床の流木スピア",
+      "price": 370,
+      "tier": 4,
+      "atk": 33,
+      "def": 5,
+      "desc": "オホーツクの荒波に鍛えられた流木の槍。攻撃+33、防御+5。"
+    },
+    {
+      "id": "kamui_gold_claw",
+      "name": "カムイの黄金ツメ",
+      "price": 460,
+      "tier": 4,
+      "atk": 39,
+      "mag": 7,
+      "spd": 5,
+      "desc": "北海道の神々が宿る伝説のツメ！全能力が際立つ逸品。"
     }
   ],
   "armors": [
@@ -75,31 +165,118 @@
       "id": "down_vest",
       "name": "綿毛のベスト",
       "price": 35,
+      "tier": 0,
       "def": 5,
       "resist": [],
-      "desc": "軽くて暖かい綿毛の防具。"
+      "desc": "軽くて暖かい綿毛の防具。防御+5。"
+    },
+    {
+      "id": "moss_cloak",
+      "name": "苔むした羽衣",
+      "price": 65,
+      "tier": 0,
+      "def": 7,
+      "mag": 3,
+      "resist": [],
+      "desc": "森の香りをまとう羽衣。防御+7、魔力+3。"
+    },
+    {
+      "id": "birch_chest",
+      "name": "シラカバの胸当て",
+      "price": 95,
+      "tier": 1,
+      "def": 10,
+      "hpBonus": 6,
+      "resist": [],
+      "desc": "丈夫な樹皮の胸当て。防御+10、最大HP+6。"
     },
     {
       "id": "wind_cape",
       "name": "防風ケープ",
-      "price": 110,
-      "def": 9,
+      "price": 120,
+      "tier": 1,
+      "def": 12,
       "resist": [
         "high_wind",
         "fog"
       ],
-      "desc": "強風・濃霧デバフを防ぐ羊蹄山必須の名品！"
+      "desc": "強風・濃霧デバフを防ぐ羊蹄山必須の名品！防御+12。"
+    },
+    {
+      "id": "stream_happi",
+      "name": "沢水のはっぴ",
+      "price": 155,
+      "tier": 2,
+      "def": 14,
+      "spd": 4,
+      "resist": [
+        "fog"
+      ],
+      "desc": "水しぶきを弾く軽快な羽織。防御+14、素早さ+4。"
     },
     {
       "id": "winter_mantle",
       "name": "冬羽マント",
-      "price": 175,
-      "def": 13,
+      "price": 190,
+      "tier": 2,
+      "def": 17,
       "resist": [
         "cold",
         "high_wind"
       ],
-      "desc": "極寒と強風をしのぐ最高級の羽衣。"
+      "desc": "極寒と強風をしのぐ高級羽衣。防御+17。"
+    },
+    {
+      "id": "sasa_armor",
+      "name": "熊笹のよろい",
+      "price": 240,
+      "tier": 3,
+      "def": 21,
+      "hpBonus": 14,
+      "resist": [
+        "high_wind"
+      ],
+      "desc": "北海道の硬いクマザサを編んだ鎧。防御+21、最大HP+14。"
+    },
+    {
+      "id": "lava_weave_mantle",
+      "name": "溶岩織りのマント",
+      "price": 295,
+      "tier": 3,
+      "def": 24,
+      "resist": [
+        "cold",
+        "storm"
+      ],
+      "desc": "火山の温もりを宿すマント。こごえ・雷雨に強い！防御+24。"
+    },
+    {
+      "id": "drift_ice_robe",
+      "name": "流氷の羽衣",
+      "price": 360,
+      "tier": 4,
+      "def": 28,
+      "mag": 6,
+      "resist": [
+        "cold",
+        "high_wind"
+      ],
+      "desc": "流氷のように輝く神秘の羽衣。防御+28、魔力+6。"
+    },
+    {
+      "id": "daisetsu_silver_mantle",
+      "name": "大雪の白銀マント",
+      "price": 450,
+      "tier": 4,
+      "def": 33,
+      "hpBonus": 22,
+      "resist": [
+        "cold",
+        "high_wind",
+        "fog",
+        "storm"
+      ],
+      "desc": "あらゆる山の悪天候を無効化する伝説の防具！"
     }
   ],
   "accessories": [
@@ -107,14 +284,26 @@
       "id": "grape_ring",
       "name": "ヤマブドウの足環",
       "price": 45,
+      "tier": 0,
       "spd": 4,
       "resistStatus": [],
-      "desc": "素早さが4上がる。"
+      "desc": "素早さ+4。先手を取りやすくなる！"
+    },
+    {
+      "id": "acorn_charm",
+      "name": "どんぐりのお守り",
+      "price": 50,
+      "tier": 0,
+      "def": 3,
+      "hpBonus": 10,
+      "resistStatus": [],
+      "desc": "防御+3、最大HP+10。1羽旅の心強い味方！"
     },
     {
       "id": "ancient_badge",
       "name": "原始林の羽毛バッジ",
       "price": 0,
+      "tier": 9,
       "def": 4,
       "mag": 4,
       "resistStatus": [
@@ -124,9 +313,20 @@
       "desc": "円山の隠し巣で見つかる秘宝。どく・かぶれ耐性。"
     },
     {
+      "id": "silver_whistle",
+      "name": "さえずりの銀笛",
+      "price": 105,
+      "tier": 1,
+      "mag": 6,
+      "mpBonus": 10,
+      "resistStatus": [],
+      "desc": "魔力+6、最大MP+10。じゅもん・回復役におすすめ！"
+    },
+    {
       "id": "yotei_bell",
       "name": "羊蹄山の鈴",
-      "price": 130,
+      "price": 135,
+      "tier": 1,
       "mag": 6,
       "spd": 4,
       "resistStatus": [
@@ -136,9 +336,22 @@
       "desc": "魔力+6、素早さ+4。こごえ・こんらんに強い。"
     },
     {
+      "id": "owl_eye_lens",
+      "name": "フクロウの瞳レンズ",
+      "price": 185,
+      "tier": 2,
+      "atk": 6,
+      "spd": 5,
+      "resistStatus": [
+        "confuse"
+      ],
+      "desc": "攻撃+6、素早さ+5。暗がりでも敵の急所を見抜く！"
+    },
+    {
       "id": "ezo_feather_crown",
       "name": "蝦夷富士の羽飾り",
       "price": 0,
+      "tier": 9,
       "atk": 5,
       "def": 5,
       "spd": 5,
@@ -147,6 +360,51 @@
         "paralyze"
       ],
       "desc": "羊蹄山の秘密の巣の秘宝。全能力が大きく上がる！"
+    },
+    {
+      "id": "spring_drop_stone",
+      "name": "湧水のしずく石",
+      "price": 230,
+      "tier": 3,
+      "mag": 8,
+      "def": 5,
+      "mpBonus": 14,
+      "resistStatus": [
+        "poison",
+        "cold"
+      ],
+      "desc": "魔力+8、防御+5、最大MP+14。どく・こごえ耐性。"
+    },
+    {
+      "id": "wind_quill",
+      "name": "風読みの羽根ペン",
+      "price": 290,
+      "tier": 3,
+      "spd": 10,
+      "atk": 7,
+      "resistStatus": [
+        "paralyze"
+      ],
+      "desc": "素早さ+10、攻撃+7、まひ耐性。疾風のごとく舞う！"
+    },
+    {
+      "id": "hyakumeizan_wing_crest",
+      "name": "百名山制覇の翼章",
+      "price": 0,
+      "tier": 9,
+      "atk": 10,
+      "def": 10,
+      "spd": 10,
+      "mag": 10,
+      "hpBonus": 15,
+      "resistStatus": [
+        "poison",
+        "rash",
+        "paralyze",
+        "cold",
+        "confuse"
+      ],
+      "desc": "利尻山に眠る至高の証！全能力+10＆全状態異常耐性！"
     }
   ],
   "materials": {
@@ -180,6 +438,17 @@
       }
     },
     {
+      "id": "craft_high_yakuso",
+      "resultId": "high_yakuso",
+      "resultType": "consumable",
+      "name": "上やくそう x1",
+      "qty": 1,
+      "cost": {
+        "mat_feather": 2,
+        "mat_spring": 2
+      }
+    },
+    {
       "id": "craft_kokemomo",
       "resultId": "kokemomo",
       "resultType": "consumable",
@@ -209,6 +478,40 @@
       "cost": {
         "mat_resin": 2,
         "mat_feather": 2
+      }
+    },
+    {
+      "id": "craft_acorn_charm",
+      "resultId": "acorn_charm",
+      "resultType": "gear",
+      "name": "どんぐりのお守り（アクセ）",
+      "qty": 1,
+      "cost": {
+        "mat_resin": 1,
+        "mat_feather": 1
+      }
+    },
+    {
+      "id": "craft_owl_lens",
+      "resultId": "owl_eye_lens",
+      "resultType": "gear",
+      "name": "フクロウの瞳レンズ（アクセ）",
+      "qty": 1,
+      "cost": {
+        "mat_obsidian": 2,
+        "mat_spring": 2
+      }
+    },
+    {
+      "id": "craft_sasa_armor",
+      "resultId": "sasa_armor",
+      "resultType": "gear",
+      "name": "熊笹のよろい（防具）",
+      "qty": 1,
+      "cost": {
+        "mat_resin": 3,
+        "mat_feather": 2,
+        "mat_obsidian": 1
       }
     }
   ]

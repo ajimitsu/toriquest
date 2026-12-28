@@ -72,10 +72,11 @@
     },
     "9,8": {
       "type": "secret_chest",
-      "itemId": "warm_honey",
+      "itemId": "spring_drop_stone",
       "matId": "mat_feather",
       "title": "阿寒岳（雌阿寒岳）の秘密の巣",
-      "text": "ハイマツの隠し通路から秘密の巣を発見！『あたたかハチミツ』と『光る羽』を手に入れた！"
+      "text": "阿寒岳の湖畔で『湧水のしずく石（アクセ：魔力+8・防御+5・MP+14）』を見つけた！",
+      "isGear": true
     },
     "4,9": {
       "type": "exit_world",

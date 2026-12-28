@@ -1,100 +1,87 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-
-// Minimal real-browser mock DOM + localStorage + fetch
-function makeEl(id = '') {
-  const listeners = {};
-  return {
-    id,
-    textContent: '読み込み中...',
-    _html: '',
-    get innerHTML() { return this._html; },
-    set innerHTML(v) { this._html = v; if (v === '') this.children = []; },
-    className: '',
-    disabled: false,
-    dataset: {},
-    children: [],
-    style: {},
-    width: 640,
-    height: 440,
+const root = process.cwd();
+const els = new Map();
+function makeEl(id) {
+  const el = {
+    id, textContent: '', _ih: '', dataset: {}, disabled: false,
+    get innerHTML() { return this._ih; },
+    set innerHTML(v) { this._ih = String(v); if (v === '') this.children = []; },
+    children: [], listeners: {},
+    appendChild(c) { this.children.push(c); return c; },
+    addEventListener(ev, fn) { (this.listeners[ev] ||= []).push(fn); },
     getContext() {
-      return {
-        fillStyle: '', strokeStyle: '', lineWidth: 1, font: '', textAlign: 'left', globalAlpha: 1,
-        save() {}, restore() {}, translate() {}, rotate() {}, scale() {},
-        fillRect() {}, strokeRect() {}, clearRect() {}, beginPath() {}, closePath() {},
-        moveTo() {}, lineTo() {}, quadraticCurveTo() {}, bezierCurveTo() {}, arc() {}, ellipse() {},
-        fill() {}, stroke() {}, fillText() {}, setLineDash() {},
-        createLinearGradient() { return { addColorStop() {} }; },
-        createRadialGradient() { return { addColorStop() {} }; }
-      };
-    },
-    appendChild(child) { this.children.push(child); return child; },
-    addEventListener(ev, fn) { (listeners[ev] = listeners[ev] || []).push(fn); },
-    click() { if (this.onclick) this.onclick(); (listeners.click || []).forEach((f) => f()); }
+      const noop = () => {};
+      return new Proxy({
+        canvas: { width: 640, height: 440 },
+        createLinearGradient: () => ({ addColorStop: noop })
+      }, { get: (t, p) => (p in t ? t[p] : noop) });
+    }
   };
+  els.set(id, el);
+  return el;
 }
 
-const elements = {};
-for (const id of ['gameCanvas', 'dqMessage', 'dqCommands', 'partyHud', 'envHud', 'layoutToggleBtn', 'btnUp', 'btnDown', 'btnLeft', 'btnRight', 'btnQuickHint', 'btnQuickMenu', 'btnQuickSave']) {
-  elements[id] = makeEl(id);
-}
+['gameCanvas','dqMessage','dqCommands','partyHud','envHud','btnUp','btnDown','btnLeft','btnRight','btnQuickMenu','btnQuickHint','btnQuickSave','layoutToggleBtn'].forEach(makeEl);
 
-const storage = new Map();
-globalThis.localStorage = {
-  getItem: (k) => (storage.has(k) ? storage.get(k) : null),
-  setItem: (k, v) => storage.set(k, String(v)),
-  removeItem: (k) => storage.delete(k)
-};
+globalThis.window = { addEventListener() {}, AudioContext: null, webkitAudioContext: null };
 globalThis.document = {
-  body: makeEl('body'),
-  getElementById: (id) => elements[id] || null,
-  createElement: () => makeEl(),
-  addEventListener: () => {}
+  body: { dataset: {} },
+  getElementById: (id) => els.get(id) || null,
+  createElement: () => makeEl('dyn_' + Math.random())
 };
-globalThis.window = {
-  addEventListener: () => {},
-  innerWidth: 390,
-  innerHeight: 844
+const store = new Map();
+globalThis.localStorage = {
+  getItem: (k) => store.has(k) ? store.get(k) : null,
+  setItem: (k, v) => store.set(k, String(v)),
+  removeItem: (k) => store.delete(k)
 };
+globalThis.performance = { now: () => 0 };
 globalThis.requestAnimationFrame = () => 1;
 globalThis.fetch = async (url) => {
-  const rel = url.replace(/^\.\//, '');
-  const full = path.join(ROOT, rel);
-  const txt = fs.readFileSync(full, 'utf8');
+  const p = path.join(root, url.replace(/^\.\//, ''));
+  const txt = fs.readFileSync(p, 'utf8');
   return { ok: true, json: async () => JSON.parse(txt) };
 };
 
-// Actually import and boot src/main.js (executes new ToriQuestGame().init()!)
+// Verify 30 gear items in items.json
+const itemsDb = JSON.parse(fs.readFileSync(path.join(root, 'data/items.json'), 'utf8'));
+assert.equal(itemsDb.weapons.length, 10, 'Expected 10 weapons');
+assert.equal(itemsDb.armors.length, 10, 'Expected 10 armors');
+assert.equal(itemsDb.accessories.length, 10, 'Expected 10 accessories');
+
 await import('../src/main.js');
 await new Promise((r) => setTimeout(r, 80));
 
-// 1. Verify it exited '読み込み中...' into the Title Screen!
-assert.ok(!elements.dqMessage.textContent.includes('読み込み中'), `Game stuck on loading! msg=${elements.dqMessage.textContent}`);
-assert.ok(elements.dqMessage.textContent.includes('とりクエスト'), `Expected title screen, got: ${elements.dqMessage.textContent}`);
-assert.ok(elements.dqCommands.children.length >= 2, 'Title screen must show command buttons');
+const msg = els.get('dqMessage').textContent;
+assert.match(msg, /v1\.6\.0/, 'Title screen should show v1.6.0, got: ' + msg);
 
-// 2. Click Version Info button from title & return cleanly
-const verBtn = elements.dqCommands.children.find((b) => b.textContent.includes('バージョン情報'));
-assert.ok(verBtn, 'Title must have Version Info button');
-verBtn.click();
-assert.ok(elements.dqMessage.textContent.includes('v1.5.1'), 'Version info must display v1.5.1');
-elements.dqCommands.children[0].click(); // back to title!
-assert.ok(elements.dqMessage.textContent.includes('とりクエスト'), 'Back button from Version Info must return to title cleanly');
+const cmds = els.get('dqCommands').children;
+assert.ok(cmds.length >= 3, 'Title screen should render command buttons');
 
-// 3. Start New Game -> Gacha -> Opening Tutorial 1 -> Tutorial 2 -> Explore -> Hint -> Perch Rest!
-elements.dqCommands.children[0].click(); // はじめから（ガチャ）
-elements.dqCommands.children[0].click(); // この鳥で冒険をはじめる -> Opening Tutorial 1
-assert.ok(elements.dqMessage.textContent.includes('はじめての登山ガイド ①/2'), 'Must show Opening Tutorial 1');
-elements.dqCommands.children[0].click(); // -> Opening Tutorial 2
-assert.ok(elements.dqMessage.textContent.includes('はじめての登山ガイド ②/2'), 'Must show Opening Tutorial 2');
-elements.dqCommands.children[0].click(); // -> Maruyama explore!
-assert.ok(elements.envHud.innerHTML.includes('🏷 v1.5.1'), 'HUD must render v1.5.1 badge');
-elements.btnQuickHint.click(); // Mobile quick Hint button!
-assert.ok(elements.dqMessage.textContent.includes('冒険のヒント'), 'Quick Hint button must open Adventure Hint');
+// Test Starter Selection with Hints -> Confirm -> Solo Start
+cmds[0].onclick();
+assert.match(els.get('dqMessage').textContent, /最初の1羽を選ぼう/, 'Starter selection should show hints');
+els.get('dqCommands').children[0].onclick(); // pick shijukara
+assert.match(els.get('dqMessage').textContent, /シジュウカラ/, 'Confirm screen should show chosen starter');
+els.get('dqCommands').children[0].onclick(); // start solo game
+assert.match(els.get('dqMessage').textContent, /はじめての登山ガイド/, 'Opening tutorial should show');
 
-console.log('PASS: REAL RUNTIME BOOT & FULL MOBILE/TUTORIAL FLOW SMOKE TEST PASSED!');
+// Advance tutorial to mountain exploration
+els.get('dqCommands').children[0].onclick();
+els.get('dqCommands').children[0].onclick();
+
+// Verify solo start (1 bird in partyHud)
+assert.match(els.get('partyHud').innerHTML, /シジュウカラ/, 'Hero should be in partyHud');
+assert.ok(!els.get('dqCommands').children.some((b) => b.textContent.includes('全18羽')), 'Instant 18-bird summon should be removed');
+
+// Open Equipment screen and verify it works cleanly
+const equipBtn = els.get('dqCommands').children.find((b) => b.textContent.includes('そうび'));
+assert.ok(equipBtn, 'Equip button should exist');
+equipBtn.onclick();
+assert.match(els.get('dqMessage').textContent, /そうび/, 'Equip detail screen should open');
+
+console.log('test_boot_smoke (v1.6.0) PASS');
 process.exit(0);

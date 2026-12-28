@@ -73,10 +73,11 @@
     },
     "9,8": {
       "type": "secret_chest",
-      "itemId": "warm_honey",
+      "itemId": "driftwood_spear",
       "matId": "mat_feather",
       "title": "羅臼岳の秘密の巣",
-      "text": "ハイマツの隠し通路から秘密の巣を発見！『あたたかハチミツ』と『光る羽』を手に入れた！"
+      "text": "羅臼岳の秘境で『知床の流木スピア（武器：攻撃+33・防御+5）』を見つけた！",
+      "isGear": true
     },
     "4,9": {
       "type": "exit_world",

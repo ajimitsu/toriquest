@@ -72,10 +72,11 @@
     },
     "9,8": {
       "type": "secret_chest",
-      "itemId": "warm_honey",
+      "itemId": "stream_stone_beak",
       "matId": "mat_feather",
       "title": "幌尻岳の秘密の巣",
-      "text": "ハイマツの隠し通路から秘密の巣を発見！『あたたかハチミツ』と『光る羽』を手に入れた！"
+      "text": "幌尻岳の清流で『沢石のくちばし（武器：攻撃+14・魔力+4）』を見つけた！",
+      "isGear": true
     },
     "4,9": {
       "type": "exit_world",
